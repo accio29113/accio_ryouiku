@@ -1,0 +1,820 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>療育・支援ひろば</title>
+<link rel="icon" type="image/png" sizes="48x48" href="./hiroba-favicon.png">
+<link rel="stylesheet" href="./site.css">
+<header><div><strong class="site-brand"><img src="./hiroba-robot.webp" width="36" height="36" alt="">療育・支援ひろば</strong><nav aria-label="メイン"><a href="#consult">チャッピーに相談</a><a href="#prepare">AI依頼文</a><a href="#materials">資料の出力</a><a href="#resources">支援の情報</a><a href="#guide">使い方</a></nav></div></header>
+<main id="top">
+<div class="hero"><div><small>児童発達支援・放課後等デイサービス</small><h1>療育・支援ひろば</h1><p>活動案や記録表を作る。支援に役立つ資料を探す。</p><div class="actions"><a id="chat" class="button primary" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">チャッピーで資料を作る ↗</a><a class="button" href="#consult">チャッピーに相談 ↓</a><a class="button" href="#plan">個別支援計画を作る ↓</a></div></div><img class="art" src="./hiroba-robot.webp" width="230" height="230" alt=""></div>
+<section class="panel" id="consult" aria-labelledby="consult-title">
+<h2 id="consult-title">チャッピーに相談</h2>
+<p class="note">① 状況を入力 → ② プロンプトを作成 → ③ コピー → ④ ChatGPTに貼り付けて相談</p>
+<p class="note">氏名・生年月日・学校名など、個人を特定できる情報は入力しないでください。入力内容はこの機能では保存・自動送信しません。ページを再読み込みすると消えます。</p>
+<form id="consult-form" autocomplete="off"><div class="consult-grid">
+<div><label for="consult-age">年齢・学年（必須）</label><textarea id="consult-age" name="age" rows="2" maxlength="2000" placeholder="例：8歳・小学2年生" required></textarea></div>
+<div><label for="consult-diagnosis">診断・発達特性（任意）</label><textarea id="consult-diagnosis" name="diagnosis" rows="2" maxlength="2000" placeholder="例：ASD、ADHD、知的発達症など。未診断・不明・回答しないでも大丈夫"></textarea></div>
+<div><label for="consult-concern">主に困っていること（必須）</label><textarea id="consult-concern" name="concern" rows="2" maxlength="2000" placeholder="例：片付けの声かけ後、床に座り込み、活動へ移れない" required></textarea></div>
+<div><label for="consult-scene">いつ・どこで・誰と／頻度・続く時間</label><textarea id="consult-scene" name="scene" rows="2" maxlength="2000" placeholder="例：学校から帰った直後、集団活動への切り替え時。週2回ほど、約5分"></textarea></div>
+<div><label for="consult-before">起きる直前と、その後の様子</label><textarea id="consult-before" name="before" rows="2" maxlength="2000" placeholder="例：遊びの途中で片付けを伝えた。その後は静かな場所で休むと落ち着いた"></textarea></div>
+<div><label for="consult-voice">本人の気持ち・希望</label><textarea id="consult-voice" name="voice" rows="2" maxlength="2000" placeholder="本人の言葉や選択を記入。支援者の推測は「推測」と分けて記入"></textarea></div>
+<div><label for="consult-strengths">得意なこと・好きなこと／うまくいく条件</label><textarea id="consult-strengths" name="strengths" rows="2" maxlength="2000" placeholder="例：絵で示すと分かりやすい。レゴが好き。少人数では参加しやすい"></textarea></div>
+<div><label for="consult-communication">理解・伝え方の特徴</label><textarea id="consult-communication" name="communication" rows="2" maxlength="2000" placeholder="例：短い言葉、写真、指さしで伝えられる。長い口頭説明は難しい"></textarea></div>
+<div><label for="consult-sensory">感覚・体調・生活面で気になること</label><textarea id="consult-sensory" name="sensory" rows="2" maxlength="2000" placeholder="例：大きな音、疲れ、睡眠、痛みなど。分かる範囲で"></textarea></div>
+<div><label for="consult-tried">これまで試した支援と結果</label><textarea id="consult-tried" name="tried" rows="2" maxlength="2000" placeholder="例：5分前の予告は効果があった日もある。音のタイマーは嫌がった"></textarea></div>
+<div><label for="consult-environment">支援の場所・人数・使えるもの</label><textarea id="consult-environment" name="environment" rows="2" maxlength="2000" placeholder="例：放デイ、児童5人、職員2人。静かな場所と絵カードが使える"></textarea></div>
+<div><label for="consult-goal">相談したいこと・目指したい姿</label><textarea id="consult-goal" name="goal" rows="2" maxlength="2000" placeholder="例：無理に参加させず、本人が休憩や活動を選べる方法を知りたい"></textarea></div>
+</div><div class="actions"><button class="primary" type="submit">プロンプトを作成</button><button type="button" id="consult-reset">入力を消して次の子へ</button></div>
+<div id="consult-reset-confirm" hidden><p>入力内容と作成したプロンプトを消しますか？</p><div class="actions"><button type="button" id="consult-reset-yes">すべて消す</button><button type="button" id="consult-reset-no">戻る</button></div></div>
+</form>
+<div id="consult-result" hidden><label for="consult-output">ChatGPTに貼り付けるプロンプト（編集できます）</label><textarea id="consult-output" rows="14"></textarea>
+<p class="note">コピー前に個人情報が含まれていないか確認してください。AIの回答は支援案として職員で検討し、本人の反応を見ながら調整してください。</p>
+<div class="actions"><button type="button" class="primary" id="consult-copy">プロンプトをコピー</button><a class="button" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPTをブラウザで開く ↗</a></div></div>
+<p id="consult-status" role="status" aria-live="polite"></p>
+</section>
+<div class="grid">
+<section class="panel" id="prepare" tabindex="-1"><h2>AIに頼む内容をまとめる</h2><p class="note">依頼文をコピーして、ChatGPTに貼り付けます。</p>
+<label for="kind">作りたいもの</label><select id="kind"><option>5領域をふまえた活動案</option><option>観察記録表</option><option>職員向け共有メモ</option><option>職員研修資料</option><option>絵カード</option></select>
+<label for="topic">テーマ・ねらい</label><input id="topic" placeholder="例：両足でジャンプする遊び">
+<label for="audience">対象・人数（任意）</label><input id="audience" placeholder="例：小学校低学年・4人">
+<label for="conditions">時間・場所・準備できるもの（任意）</label><input id="conditions" placeholder="例：15分・室内・新聞紙とかご">
+<details id="presets">
+<summary>よく使う条件</summary>
+<p class="note">対象・人数と、時間・場所・準備できるものを、このブラウザに保存できます。</p>
+<label for="preset-list">保存済みの条件</label>
+<select id="preset-list"><option value="">条件を選択</option></select>
+<div class="actions"><button type="button" id="apply-preset" disabled>呼び出す</button><button type="button" id="delete-preset" disabled>削除</button></div>
+<label for="preset-name">今の条件につける名前</label>
+<input id="preset-name" maxlength="60" placeholder="例：低学年・室内15分">
+<div class="actions"><button type="button" id="save-preset">今の条件を保存</button></div>
+<p class="note" id="preset-status" role="status"></p>
+</details>
+<div id="selected-support" hidden><p id="selected-label" class="note"></p><button type="button" id="clear-support">支援例を解除</button></div>
+<label for="prompt">ChatGPTに貼り付ける依頼文</label><textarea id="prompt" rows="10" readonly></textarea>
+<div class="actions"><button type="button" id="copy" class="primary">依頼文をコピー</button></div><p id="status" role="status"></p>
+
+</section>
+<section class="panel" id="materials"><h2>資料を整えて出力する</h2><p class="note">ChatGPTでできた文章や表を貼り付けて編集できます。</p><label for="title">資料名</label><input id="title" value="ジャンプ遊びの活動案（見本）"><label for="draft">本文・表</label><textarea id="draft" rows="9">項目	内容
+ねらい	両足で踏み切る遊びを楽しむ
+関連する領域	運動・感覚
+活動	床の目印に向かって、本人のペースでジャンプする
+観察	踏み切りや着地の様子、本人が選んだ参加の仕方</textarea><p class="note">Excelで列を分けるには、タブ区切りの表を貼り付けてください。</p><div class="actions"><button id="word">Word</button><button id="excel">Excel</button><button id="pdf">印刷・PDF保存</button></div>
+<div id="local-materials"><h3>資料をこのブラウザに保存</h3>
+<p class="note">保存した資料は、この端末・ブラウザだけで利用できます。他の人とは共有されません。ブラウザのデータを消すと資料も消えます。個人が特定できる情報は入力しないでください。</p>
+<div class="actions"><button type="button" id="local-save">新しい資料として保存</button></div>
+<label for="local-list">保存した資料</label><select id="local-list"><option value="">資料を選択</option></select>
+<div class="actions"><button type="button" id="local-open">開く</button><button type="button" id="local-delete">削除</button></div><p id="local-status" role="status"></p></div>
+</section></div>
+<section class="panel" id="plan" aria-labelledby="plan-heading">
+<h2 id="plan-heading">個別支援計画の下書き</h2>
+<p class="note">観察したことや本人・家族の希望を整理し、職員間で検討する下書きを作れます。氏名・生年月日・学校名など、本人が特定できる情報は入力しないでください。</p>
+<p class="note"><a href="https://www.cfa.go.jp/assets/contents/node/basic_page/field_ref_resources/253aba4f-3ce0-4aa1-a777-3d42440f1ca2/86124129/20240520_policies_shougaijishien_shisaku_hoshukaitei_99.pdf">こども家庭庁｜個別支援計画の記載のポイント・参考記載例（PDF）</a></p>
+<div class="grid plan-fields">
+<label>本人の希望・好きなこと<textarea id="plan-person" rows="2" placeholder="例：ボール遊びを続けたい"></textarea></label>
+<label>家族の希望<textarea id="plan-family" rows="2" placeholder="本人の希望と分けて記入"></textarea></label>
+<label>強み・参加しやすい条件<textarea id="plan-strengths" rows="2" placeholder="例：見本を見てから始めると、自分で道具を選べる"></textarea></label>
+<label>観察した場面・行動<textarea id="plan-observed" rows="2" placeholder="例：一斉の声かけの後、道具を持ったまま待っていた"></textarea></label>
+<label>長期目標<textarea id="plan-long" rows="2" placeholder="生活や活動への参加で目指したい姿"></textarea></label>
+<label>短期目標<textarea id="plan-short" rows="2" placeholder="場面と、観察できる行動を記入"></textarea></label>
+<label>本人支援・環境調整<textarea id="plan-support" rows="2" placeholder="職員が何をするか、本人が選べる方法など"></textarea></label>
+<label>評価・見直し<textarea id="plan-review" rows="2" placeholder="達成時期、いつ・何を観察するか、支援の有無など"></textarea></label>
+</div>
+<fieldset class="plan-domains">
+<legend>本人支援に関連する5領域</legend>
+<p class="note">上で入力した支援内容と具体的につながる領域を選びます。</p>
+<label><input type="checkbox" name="plan-domain" value="健康・生活">健康・生活</label>
+<label><input type="checkbox" name="plan-domain" value="運動・感覚">運動・感覚</label>
+<label><input type="checkbox" name="plan-domain" value="認知・行動">認知・行動</label>
+<label><input type="checkbox" name="plan-domain" value="言語・コミュニケーション">言語・コミュニケーション</label>
+<label><input type="checkbox" name="plan-domain" value="人間関係・社会性">人間関係・社会性</label>
+</fieldset>
+<details class="plan-coordination">
+<summary>家族支援・移行支援・地域との連携を入力</summary>
+<div class="grid plan-fields">
+<label>家族支援<textarea id="plan-family-support" rows="2" placeholder="家族への具体的な働きかけ"></textarea></label>
+<label>移行支援<textarea id="plan-transition" rows="2" placeholder="進級・進学や事業所以外での参加に向けた工夫"></textarea></label>
+<label>地域支援・地域連携<textarea id="plan-community" rows="2" placeholder="関係機関との役割分担や連携"></textarea></label>
+</div>
+</details>
+<div class="actions">
+<button type="button" class="primary" id="plan-build">入力から下書きを作る</button>
+<button type="button" id="plan-ai">ChatGPTへの依頼文を作る</button>
+<button type="button" id="plan-reset">入力を消して次の下書きへ</button>
+</div>
+<div id="plan-result" hidden>
+<label for="plan-output" id="plan-output-label">下書き</label>
+<textarea id="plan-output" rows="10" readonly></textarea>
+<div class="actions"><button type="button" id="plan-copy">コピー</button><button type="button" id="plan-transfer">資料の出力欄に入れる</button></div>
+</div>
+<p class="note" id="plan-status" role="status"></p>
+</section>
+<section class="panel" id="guide" tabindex="-1" aria-labelledby="guide-title">
+<h2 id="guide-title">はじめての方へ｜資料づくりの使い方</h2>
+<p class="note">見本の「ジャンプ遊びの活動案」を使って、出力だけ先に試すこともできます。</p>
+<ol class="guide-steps">
+<li><strong>ひろばで依頼文を作る</strong><p>「作りたいもの」を選び、「テーマ・ねらい」を入力します。たとえば「5領域をふまえた活動案」を選んで「両足でジャンプする遊び」と入れ、「依頼文をコピー」を押します。支援例の「この例で資料を作る」から始めたり、「よく使う条件」を呼び出したりすることもできます。</p></li>
+<li><strong>ChatGPTに貼り付けて頼む</strong><p>「チャッピーで資料を作る」を押し、開いたChatGPTに、コピーした依頼文を貼り付けて送信します。ログインを求められたら、自分のアカウントでログインしてください。お子さんの氏名・写真など、個人が特定できる情報は入力せずに使ってください。</p></li>
+<li><strong>できた文章や表をひろばに戻す</strong><p>ChatGPTの回答から使いたい部分をコピーし、ひろばの「資料を整えて出力する」で「資料名」と「本文・表」を入力します。出力する前に、内容を確認し、必要に応じて直してください。</p></li>
+<li><strong>使いたい形式で出力する</strong><p><b>Word</b>は文章を編集したいときに。<b>Excel</b>は記録表などに。列を分けたいときは、ChatGPTに「タブ区切りの表で出して」と頼みます。<b>PDF</b>は「印刷・PDF保存」を押し、印刷画面で「PDFとして保存」を選びます。</p></li>
+</ol>
+<p class="note">この試作版は、入力した内容を基本の書式で出力します。完成した資料は、出力して手元に保存してください。</p>
+<div class="actions"><a class="button primary" href="#prepare">依頼文づくりへ</a><a class="button" href="#materials">見本で出力を試す</a><a class="button" href="#top">使い方を閉じる</a></div>
+</section>
+<section class="panel" id="resources"><h2>支援の情報コーナー</h2><p class="note">支援の場面で見られる様子の例です。背景は一人ひとり異なります。本人の気持ちや得意なこと、その日の様子を確かめながら工夫してください。</p>
+<section class="reading-room" id="contact-guide" aria-label="身体的接触と性暴力防止の職員ガイド">
+<details class="contact-guide-root"><summary>身体的接触と性暴力防止｜職員の実践ガイド</summary>
+<p class="note">確認日：2026年11月14日。公式資料の要点と、このサイト独自の対応案を分けています。場面名を押して必要な項目だけ読めます。</p>
+<details><summary>法律・公式資料で確認できたこと</summary>
+<p><strong>こども性暴力防止法</strong>（正式名：学校設置者等及び民間教育保育等事業者による児童対象性暴力等の防止等のための措置に関する法律）は、<strong>2026年12月25日施行</strong>。指定児童発達支援・指定放課後等デイサービスは義務対象です。確認日時点では施行前です。</p>
+<p>施行ガイドライン（2026年9月改訂）本文p.20〜24は「不適切な行為」を説明。p.21には、不要な長い抱擁、業務上必要でない膝乗せ・おんぶ等が例示されています。一方、未就学児の膝乗せ・おんぶは業務としてあり得るとされ、発達段階・特性・状況による判断が必要です。<strong>学齢期の接触をすべて禁止する規定ではありません。</strong></p>
+<p>子どもから求めたこと、保護者の承諾、計画への記載だけで、不必要・不適切な接触が正当化されるわけではありません。成人側が専門職として境界を保ちます。</p>
+<p>身体接触だけでなく、私的なSNS・面会・撮影・密室・特別扱いにも注意が必要です。事業者は服務規律、研修、相談・報告体制等を整備し、児童・保護者に分かる形で周知します。犯罪事実確認や情報管理等も別途必要で、このガイドだけで法対応が完了するものではありません。</p>
+<p>横断指針（2026年8月改訂）は参考となる実務指針です。法律に基づく指針ではなく、その策定自体で新たな義務を課すものではありません。法律による義務は施行ガイドライン等で確認します。</p>
+<p><a href="https://www.cfa.go.jp/assets/contents/node/basic_page/field_ref_resources/80127231-8582-476e-a6e7-9347e725ed96/abc50df0/20260901_policies_child-safety_efforts_koseibouhou_72.pdf#page=21" target="_blank" rel="noopener noreferrer">施行ガイドライン｜本文p.20〜24 ↗</a> ／ <a href="https://www.cfa.go.jp/policies/child-safety/efforts/koseibouhou/odanshishin" target="_blank" rel="noopener noreferrer">横断指針の公式案内 ↗</a></p></details><details><summary>接触前に確認する共通原則（事業所で検討する案）</summary><ol>
+<li><strong>目的と必要性：</strong>子どもの安心・生活・安全のためか。職員の親しさや都合を優先していないか。触れない方法を先に検討する。</li>
+<li><strong>説明と本人の意思：</strong>触れる場所・理由を伝え、言葉・絵・動作で確認する。沈黙や笑顔だけで同意とせず、拒否・固まり・身を引く反応を見逃さない。</li>
+<li><strong>必要最小限：</strong>目的に合う部位・強さ・時間に限る。いつでも離れられるようにし、嫌がれば中断して再検討する。差し迫る危険は下の緊急対応に従う。</li>
+<li><strong>見守りとプライバシーを両立：</strong>不要な密室・死角を避ける。更衣・排せつでは身体を他児や来訪者に見せず、職員の所在・交代・入退室を把握できるようにする。</li>
+<li><strong>身体の境界：</strong>胸・陰部・お尻など私的な部位への不要な接触、キス等は行わない。排せつ・清潔・医療上必要な介助は、禁止で放置せず説明と適切な手順で最小限に行う。肩や手でも無条件に安全とはしない。</li>
+<li><strong>チームで共有：</strong>継続的な身体介助は目的・方法・代替策・中止条件を個別支援計画や介助手順等で共有し、本人・保護者に説明する。日常の全接触に一律の個別計画が法定されている、という意味ではない。</li>
+<li><strong>介助者の希望：</strong>同性介助を含む本人の希望・羞恥心に配慮する。同性・複数対応だけを安全の保証とせず、必要な介助を確保し、不要な見物を増やさない。</li>
+<li><strong>記録と見直し：</strong>拒否、想定外の接触、制止等は具体的に記録し、責任者と共有する。保護者への説明、行政への相談・報告等を事案に応じて行う。</li>
+</ol><p>「子どもから求めたら可」「小学生になったら不可」「数秒なら可」という自動判定はしません。</p></details>
+<details><summary>場面別の対応例｜未就学・学齢期</summary><p class="note">以下は法的な可否表ではなく、提供いただいた案を整理した現場での検討例です。個々の必要な介助を省略したり、年齢だけで判断したりしないでください。</p>
+<details class="contact-case"><summary>スキンシップを求められる</summary><dl><dt>未就学の支援例</dt><dd>気持ちを言葉で受け止め、隣に座る、手遊びなどを提案。接触に応じる場合も必要性と本人の反応を確かめ、職員から長引かせない。</dd><dt>学齢期の支援例</dt><dd>年齢だけで拒絶せず、本人が望む距離や関わり方を確認。手を振る、話を聞くなど接触以外の選択肢も用意。</dd><dt>声かけ・確認・記録のヒント</dt><dd>「そばにいてほしい？ 隣に座ろうか」／求めた場面と落ち着けた方法を記録。</dd></dl></details>
+<details class="contact-case"><summary>姿勢保持が難しい・正座で挨拶できない</summary><dl><dt>未就学の支援例</dt><dd>椅子、足台、姿勢の変更、短い参加時間を先に検討。正座の形に押さえ込まない。</dd><dt>学齢期の支援例</dt><dd>立位・椅子・休憩などを選べるようにする。身体介助が必要な場合はPT・OT等に方法を相談し、目的と解除条件を共有。</dd><dt>声かけ・確認・記録のヒント</dt><dd>「椅子で挨拶する？ 立ってする？」／痛み・疲れ・参加しやすい姿勢を観察。</dd></dl></details>
+<details class="contact-case"><summary>膝に座りたい・手をつなぎたい</summary><dl><dt>未就学の支援例</dt><dd>隣の席や本人用の椅子を提案。膝で支える必要がある場合は目的を明確にし、本人が離れられるようにする。</dd><dt>学齢期の支援例</dt><dd>膝や手つなぎを法律上の一律禁止とは扱わない。移動の安全、障害特性、本人の意思を踏まえて必要な支援をチームで決める。</dd><dt>声かけ・確認・記録のヒント</dt><dd>「手をつなぐ？ 隣を歩く？」／必要だった理由と本人の選択を共有。</dd></dl></details>
+<details class="contact-case"><summary>突然とびかかってくる</summary><dl><dt>未就学の支援例</dt><dd>転倒を防ぎ、周囲の安全を確保。受け止め遊びを繰り返す前に、動きの予告や安全な代替活動を決める。</dd><dt>学齢期の支援例</dt><dd>体格や勢いを考慮し、応援を呼ぶ。急に身を引いて転倒させない。安全が確保できたら距離を取り、合図して近づく方法を練習。</dd><dt>声かけ・確認・記録のヒント</dt><dd>「止まって、ここで手を振ろう」／直前の活動、予告の有無、転倒リスクを記録。</dd></dl></details>
+<details class="contact-case"><summary>静かに抱きついてくる</summary><dl><dt>未就学の支援例</dt><dd>驚かせて振りほどかず、気持ちを受け止める。接触が必要かを見極め、隣で過ごすなどへ穏やかに移る。</dd><dt>学齢期の支援例</dt><dd>安心の求め方を一緒に選ぶ。職員の都合で強く抱き返したり、長時間密着したりしない。</dd><dt>声かけ・確認・記録のヒント</dt><dd>「ここにいるよ。隣で話そう」／どんな安心が必要だったか、代替方法の反応を記録。</dd></dl></details>
+<details class="contact-case"><summary>「抱きしめて」と言われる</summary><dl><dt>未就学の支援例</dt><dd>要求だけで実施を決めず、理由と支援上の必要性を確認。言葉や近くで過ごす方法も提示する。</dd><dt>学齢期の支援例</dt><dd>「大きいのに」と責めない。本人の希望を聞きつつ、事業所の接触ルールと個別の支援方針で判断する。</dd><dt>声かけ・確認・記録のヒント</dt><dd>「どうしてほしいか教えて。そばで聞くこともできるよ」／職員個人の判断で秘密の対応にしない。</dd></dl></details>
+<details class="contact-case"><summary>圧迫・重さの刺激を求める</summary><dl><dt>未就学の支援例</dt><dd>接触を求めるだけで感覚特性と断定しない。本人が自分で止められる活動を専門職と検討。</dd><dt>学齢期の支援例</dt><dd>職員が体重をかける、胸腹部・首を圧迫する、動けないよう包む方法は採用しない。</dd><dt>声かけ・確認・記録のヒント</dt><dd>加重ブランケット等は「安全な代替」として安易に導入しない。医療・OT等と適応、呼吸・体温、解除能力、見守りを確認し、嫌がれば中止。</dd></dl></details>
+<details class="contact-case"><summary>愛着の問題が心配で接触を求める</summary><dl><dt>未就学の支援例</dt><dd>抱きつく行動だけで愛着障がいと判断しない。予告、一定の応答、安心できる場所を整える。</dd><dt>学齢期の支援例</dt><dd>特定職員との秘密や独占関係を作らず、複数の職員が一貫して応じる。必要に応じて心理職等と連携。</dd><dt>声かけ・確認・記録のヒント</dt><dd>「次は○○さんとここで待とう。あとでまた話そう」／担当を絞る場合もチームの把握と引継ぎを確保。</dd></dl></details>
+<details class="contact-case"><summary>床に寝転がって起きない</summary><dl><dt>未就学の支援例</dt><dd>疲れ、痛み、活動の負担を確かめ、待つ・休む・別姿勢を提示。予定を進めるためだけに抱き上げない。</dd><dt>学齢期の支援例</dt><dd>無理に引きずらず、周囲の危険を除く。必要な移乗介助と、従わせるための拘束を区別する。</dd><dt>声かけ・確認・記録のヒント</dt><dd>「休む？ 椅子へ行く？」／反応や体調に異常があれば医療につなぐ。</dd></dl></details>
+<details class="contact-case"><summary>くすぐってほしい</summary><dl><dt>未就学の支援例</dt><dd>接触しない手遊びや歌を選択肢にする。「笑っている」だけで同意と判断しない。</dd><dt>学齢期の支援例</dt><dd>体を押さえたくすぐりや、拒否・固まりの見落としを避け、別の遊びへ。</dd><dt>声かけ・確認・記録のヒント</dt><dd>「くすぐりの代わりに、この遊びはどう？」／本人が止められることを優先。</dd></dl></details>
+<details class="contact-case"><summary>着替え・トイレ・おむつ交換</summary><dl><dt>未就学の支援例</dt><dd>必要な工程を短く説明し、自分でできる部分を待つ。露出は最小限とし、衝立などで守る。</dd><dt>学齢期の支援例</dt><dd>本人が希望する介助者・同性介助への希望を確認。同性なら安全と決めつけず、必要性・方法・担当を共有する。</dd><dt>声かけ・確認・記録のヒント</dt><dd>「ズボンを上げるところだけ手伝っていい？」／扉の全開で人目にさらすのでなく、職員の所在・入退室を確認できる仕組みを。</dd></dl></details>
+<details class="contact-case"><summary>パニック・他害・飛び出し時の制止</summary><dl><dt>未就学の支援例</dt><dd>まず危険物や周囲の人との距離を調整し、応援を呼ぶ。落ち着くための場所への移動を提案。</dd><dt>学齢期の支援例</dt><dd>罰や指示への服従を目的に押さえない。差し迫る危険では訓練済みの安全手順に従い、必要最小限・最短時間で解除。</dd><dt>声かけ・確認・記録のヒント</dt><dd>「安全なところへ行こう」／下の身体拘束の項を確認。危険・代替策・開始終了・本人の状態を記録。</dd></dl></details>
+<details class="contact-case"><summary>褒めるときの頭なで・ハイタッチ</summary><dl><dt>未就学の支援例</dt><dd>具体的な言葉で伝える。接触はご褒美として当然に行わず、本人の好みを確認。</dd><dt>学齢期の支援例</dt><dd>頭をなでることを嫌がる場合や、人前で注目されたくない希望にも配慮。</dd><dt>声かけ・確認・記録のヒント</dt><dd>「自分で知らせてくれたね。ハイタッチする？ 言葉だけがいい？」／断っても評価を変えない。</dd></dl></details>
+<details class="contact-case"><summary>特定の職員への執着・独占</summary><dl><dt>未就学の支援例</dt><dd>見通しと関わる時間を伝え、担当交代は予告して段階的に行う。</dd><dt>学齢期の支援例</dt><dd>私的な贈り物、連絡、特別な約束を避ける。相談相手を少しずつ増やす。</dd><dt>声かけ・確認・記録のヒント</dt><dd>「今は○○さんも一緒に聞くよ」／急な引き離しや無視を支援にしない。</dd></dl></details>
+<details class="contact-case"><summary>職員の胸・お尻・髪などを触ろうとする</summary><dl><dt>未就学の支援例</dt><dd>静かに距離を取り、触ってよい物や別の伝え方を提示。子どもを恥ずかしめない。</dd><dt>学齢期の支援例</dt><dd>職員にも身体の境界があると具体的に伝える。行動だけで性的意図や被害経験を断定しない。</dd><dt>声かけ・確認・記録のヒント</dt><dd>「そこは触らないよ。呼ぶときは名前で呼んでね」／起きる場面と伝達手段を記録。</dd></dl></details>
+<details class="contact-case"><summary>キス・ほおずりを求める</summary><dl><dt>未就学の支援例</dt><dd>職員から応じることを日常の支援にせず、手を振る、言葉で応じる方法へ。</dd><dt>学齢期の支援例</dt><dd>本人の気持ちを否定せず、事業所の境界を一貫して伝える。</dd><dt>声かけ・確認・記録のヒント</dt><dd>「うれしい気持ちは伝わったよ。ここでは手を振ろう」／年齢を理由にからかわない。</dd></dl></details>
+<details class="contact-case"><summary>抱っこ・おんぶ・高い高いの要求</summary><dl><dt>未就学の支援例</dt><dd>移動介助や安心を支える必要性と、単なる遊びを分ける。高く投げ上げる遊びは転落等の危険から行わない案とする。</dd><dt>学齢期の支援例</dt><dd>移乗など必要な介助は体格・身体状況に合う方法を専門職と検討。要求に応じて無理に持ち上げない。</dd><dt>声かけ・確認・記録のヒント</dt><dd>「ここで一緒に座ろう」／運搬・移乗は職員の腰や児童の関節にも配慮。</dd></dl></details>
+<details class="contact-case"><summary>午睡・休憩時の背中トントン・添い寝</summary><dl><dt>未就学の支援例</dt><dd>休息環境を整え、接触を嫌がらないか確認。職員と寝具を共用する等の不要な密着を避ける。</dd><dt>学齢期の支援例</dt><dd>隣で見守る、音や明るさを調整する方法を優先。特定児童にだけ理由なく添い寝しない。</dd><dt>声かけ・確認・記録のヒント</dt><dd>「触らずにそばにいる？ 背中に手を添える？」／必要な方法と終了条件を職員間で共有。</dd></dl></details>
+<details class="contact-case"><summary>送迎・乗降・怪我の手当・体調確認</summary><dl><dt>未就学の支援例</dt><dd>手を貸す、ベルトを確認する等の目的を説明し、必要な部分だけ介助。</dd><dt>学齢期の支援例</dt><dd>自分でできる操作を尊重。職員の私的な送迎・私物端末での身体撮影は避け、事業所の手順に従う。</dd><dt>声かけ・確認・記録のヒント</dt><dd>「ベルトが留まったか確認するね」／傷の確認は必要な範囲だけ、露出と記録の閲覧権限に配慮。</dd></dl></details>
+<details class="contact-case"><summary>触られるのを嫌がる</summary><dl><dt>未就学の支援例</dt><dd>触れずに伝える方法や用具、本人が行う方法を試す。慣らす目的で無理に触らない。</dd><dt>学齢期の支援例</dt><dd>拒否の言葉だけでなく、身を引く、固まる、顔を背ける反応も受け止める。</dd><dt>声かけ・確認・記録のヒント</dt><dd>「触らない方法に変えるね」／緊急時を除き中断し、介助方法を再検討。</dd></dl></details>
+<details class="contact-case"><summary>子ども同士の接触</summary><dl><dt>未就学の支援例</dt><dd>双方の意思を確かめ、嫌がる接触を止める。「仲良しだから」と継続させない。</dd><dt>学齢期の支援例</dt><dd>同意はいつでも変えられること、相手が黙っていてもよいとは限らないことを練習。</dd><dt>声かけ・確認・記録のヒント</dt><dd>「相手に聞いて、嫌ならやめよう」／力関係や繰り返しも確認し、性暴力の疑いは安全確保と報告へ。</dd></dl></details>
+<details class="contact-case"><summary>自分のプライベートゾーンを触る・脱ぐ</summary><dl><dt>未就学の支援例</dt><dd>叱責せず、人目から守る。暑さ、衣服の不快感、排せつやかゆみ等を確認。</dd><dt>学齢期の支援例</dt><dd>身体のプライバシーと場所のルールを具体的に伝える。行動だけで虐待や診断を決めつけない。</dd><dt>声かけ・確認・記録のヒント</dt><dd>「服を整えて、落ち着ける場所へ行こう」／痛み・傷・急な変化は保護者や医療職等に相談。</dd></dl></details>
+<details class="contact-case"><summary>別れ際の分離不安</summary><dl><dt>未就学の支援例</dt><dd>見送りの手順や次に会う見通しを絵で提示。言葉と一定の対応で安心を支える。</dd><dt>学齢期の支援例</dt><dd>本人と別れの合図を決め、好きな活動や次の担当者へつなぐ。抱擁を条件や習慣にしない。</dd><dt>声かけ・確認・記録のヒント</dt><dd>「手を振って、次は○○さんと準備しよう」／つらくなるタイミングと役立った予告を共有。</dd></dl></details>
+</details>
+<details><summary>身体拘束・緊急の安全確保を考えるとき</summary>
+<p>身体拘束等は原則禁止です。緊急やむを得ない場合は、<strong>切迫性（重大な危険が目前）・非代替性（他の方法がない）・一時性（最短時間）</strong>のすべてを確認し、組織として慎重に判断します。保護者の同意や計画への記載だけで実施できるわけではありません。</p>
+<p>人手不足、正座の維持、予定に合わせることを理由に押さえつけないでください。安全を守る身体介助と、本人の行動を制限する拘束は、目的・方法・実際の制限から検討します。</p>
+<p>危険時は応援と必要な救急対応を優先し、危険がなくなれば解除。顔・首・胸腹部を圧迫する方法など、呼吸や生命を危険にする対応はしません。拘束手技をこのサイトだけで学んで実施しないでください。</p>
+<p>実施した場合は、態様・開始終了時刻・本人の心身状態・緊急やむを得ない理由・代替策・職員体制を記録し、責任者への報告、本人・保護者への説明、再発防止の検討を行います。自治体の報告手順も確認します。</p>
+<p><a href="https://www.cfa.go.jp/assets/contents/node/basic_page/field_ref_resources/7692b729-5944-45ee-bbd8-f0283126b7db/0a23426e/20241101_policies_shougaijishien_shisaku_guideline_tebiki_18.pdf#page=39" target="_blank" rel="noopener noreferrer">虐待防止の手引き｜本文p.35〜36（PDF39〜40ページ） ↗</a></p></details><details><summary>不適切な接触・被害の疑いに気づいたら</summary><ol>
+<li>児童の安全を確保し、疑いのある職員等と二人きりにしない。緊急の危険は110、救急が必要なときは119へ。</li>
+<li>「話してくれてありがとう」「あなたのせいではない」と受け止める。答えを誘導する質問、繰り返しの聞き取り、相手との対面確認を現場判断で行わない。</li>
+<li>「誰にも言わない」と約束せず、「守るために必要な人に相談する」と説明。本人の言葉をできるだけそのまま、日時・観察事実と分けて記録し、記録・映像等を保全する。</li>
+<li>事業所の報告ルールに沿って速やかに責任者へ。責任者が関係している場合の別の窓口も用意する。内部報告だけで終えず、犯罪の疑いは警察へ相談・通報し、自治体・児童相談所等の担当窓口とも連携する。確証が得られるまで放置しない。</li>
+<li>保護者への説明は子どもの安全と意向に配慮。保護者による加害等が疑われるときは、安易に先に連絡せず関係機関と相談する。情報は必要な担当者に限定し、共有コメント欄やAIに個人が特定できる被害情報を載せない。</li>
+</ol><p>性暴力の専門相談：<strong>#8891</strong>（ワンストップ支援センター）、警察の性犯罪被害相談：<strong>#8103</strong>。危険が差し迫る場合は相談窓口の応答を待たず緊急対応を。</p>
+<p><a href="https://www.cfa.go.jp/policies/child-safety/efforts/koseibouhou/jigyousya" target="_blank" rel="noopener noreferrer">公式の聴き取り・対応研修 ↗</a> ／ <a href="https://www.cfa.go.jp/assets/contents/node/basic_page/field_ref_resources/80127231-8582-476e-a6e7-9347e725ed96/af228016/20261112_policies_child-safety_efforts_koseibouhou_112.pdf#page=10" target="_blank" rel="noopener noreferrer">公式準備ガイドの相談窓口一覧 ↗</a></p></details><details><summary>職員会議で決めること・記録のひな型</summary>
+<p>これは事業所ルール作りのたたき台です。管理者・児発管・職員で確認し、必要に応じて専門職・所管自治体へ相談してください。</p>
+<ul><li>日常介助と不要な接触の区別、断られた時の代替方法、例外の相談先</li><li>トイレ・更衣・送迎・休憩室の見守りとプライバシー</li><li>私的連絡・撮影・贈り物のルール、報告担当と不在時・当事者時の別ルート</li><li>本人が嫌と言える・相談できる手段と、保護者への説明方法</li><li>研修担当・実施日・記録方法、ルールの見直し日</li></ul>
+<p><strong>記録項目例：</strong>日時／場所／目的・具体的な必要性／本人の言葉と反応／先に試した代替策／行った接触の部位・方法・時間／職員・見守り体制／終了後の状態／責任者への報告／本人・保護者への説明／関係機関への相談・報告／次回の見直し。身体拘束時は上の必須記録事項も確認。</p>
+<p>記録は事業所が定めた安全な保存先へ。一般公開や職員全員への無差別な共有はしません。</p>
+<p><a href="https://www.cfa.go.jp/policies/child-safety/efforts/koseibouhou/hinagata" target="_blank" rel="noopener noreferrer">公式の報告・対応ルール等のひな型 ↗</a></p></details><details><summary>根拠・公式資料を開く</summary><ul><li><a href="https://www.cfa.go.jp/policies/child-safety/efforts/koseibouhou/" target="_blank" rel="noopener noreferrer">こども性暴力防止法｜公式総合ページ・最新情報 ↗</a></li><li><a href="https://www.cfa.go.jp/assets/contents/node/basic_page/field_ref_resources/80127231-8582-476e-a6e7-9347e725ed96/abc50df0/20260901_policies_child-safety_efforts_koseibouhou_72.pdf" target="_blank" rel="noopener noreferrer">施行ガイドライン（2026年9月改訂）｜本文p.20〜24・118〜127 ↗</a></li><li><a href="https://www.cfa.go.jp/assets/contents/node/basic_page/field_ref_resources/80127231-8582-476e-a6e7-9347e725ed96/af228016/20261112_policies_child-safety_efforts_koseibouhou_112.pdf" target="_blank" rel="noopener noreferrer">義務事業者用準備ガイド Ver.1.2｜2026年11月12日掲載更新 ↗</a></li><li><a href="https://www.cfa.go.jp/policies/child-safety/efforts/koseibouhou/odanshishin" target="_blank" rel="noopener noreferrer">横断指針（2026年8月改訂）｜本文p.3で法的位置づけを説明 ↗</a></li><li><a href="https://www.cfa.go.jp/policies/child-safety/efforts/koseibouhou/hinagata" target="_blank" rel="noopener noreferrer">報告・対応ルール、周知資料の公式ひな型 ↗</a></li><li><a href="https://www.cfa.go.jp/policies/child-safety/efforts/koseibouhou/jigyousya" target="_blank" rel="noopener noreferrer">事業者向け解説・聴き取り研修 ↗</a></li><li><a href="https://www.cfa.go.jp/assets/contents/node/basic_page/field_ref_resources/7692b729-5944-45ee-bbd8-f0283126b7db/def1acaf/20241101_policies_shougaijishien_shisaku_guideline_tebiki_06.pdf" target="_blank" rel="noopener noreferrer">放課後等デイサービスガイドライン（2024年7月）｜こども家庭庁 ↗</a></li><li><a href="https://www.cfa.go.jp/assets/contents/node/basic_page/field_ref_resources/7692b729-5944-45ee-bbd8-f0283126b7db/0a23426e/20241101_policies_shougaijishien_shisaku_guideline_tebiki_18.pdf" target="_blank" rel="noopener noreferrer">障害者虐待の防止と対応の手引き（施設・事業所従事者向け／2024年7月） ↗</a></li><li><a href="https://www.cfa.go.jp/policies/shougaijishien/shisaku/guideline_tebiki" target="_blank" rel="noopener noreferrer">児童発達支援・意思尊重・安全管理等の公式資料一覧 ↗</a></li></ul><p class="note">版や運用は更新されます。会議・研修前には公式総合ページで改訂を確認してください。</p></details></details></section>
+<section class="reading-room" id="support-strengths" aria-labelledby="strengths-title">
+<h3 id="strengths-title">特性に合わせた支援のヒント</h3>
+<p class="note">強みや困りやすさは人や場面によって変わります。表現はすべて例です。本人に聞いたことと、実際に見られたことを手がかりにしてください。</p>
+<p class="note">使い方は「場面を選ぶ → 本人と工夫を一つ試す → 何が変わったかを記録する」。同じような場面で、工夫の前後と本人の感じ方を確かめます。</p>
+<details class="strength-domain"><summary>健康・生活（4例）</summary>
+<details class="strength-example"><summary>身支度や片付けの途中で止まる</summary>
+<dl>
+<dt>活かせる強みの例</dt><dd>同じ置き場所や見慣れた順番を覚えている場面</dd>
+<dt>困りやすい条件</dt><dd>複数の指示が重なると、次にすることを探しにくい</dd>
+<dt>試せる支援</dt><dd>荷物の置き場所に写真を貼り、本人と「置く→出す→しまう」の順を確認する。慣れたら本人が必要とする手がかりだけ残す。</dd>
+<dt>観察・記録</dt><dd>どの工程を自分で始めたか。写真・声かけのどちらが役立ったか。</dd>
+</dl></details>
+<details class="strength-example"><summary>疲れや休みたい気持ちを伝えにくい</summary>
+<dl>
+<dt>活かせる強みの例</dt><dd>座る、動きがゆっくりになるなど、本人なりのサインを示せる場面</dd>
+<dt>困りやすい条件</dt><dd>来所直後や集団活動中は、自分の状態を言葉にしにくいことがある</dd>
+<dt>試せる支援</dt><dd>来所時と活動の区切りで「続ける・少し休む」を選べるようにする。指さしやカードで伝えてもよいと共有する。</dd>
+<dt>観察・記録</dt><dd>本人が選んだ休み方と、休憩の前後に本人が話したことや様子。</dd>
+</dl></details>
+<details class="strength-example"><summary>服の肌ざわりや身につける物が気になる</summary>
+<dl>
+<dt>活かせる強みの例</dt><dd>心地よい素材や身につけ方を、自分で選べる場面</dd>
+<dt>困りやすい条件</dt><dd>タグや縫い目、締めつけが気になり、活動に入りにくい</dd>
+<dt>試せる支援</dt><dd>「どこが気になる？」と聞き、予備の服、素材や着方の変更など、本人が使える選択肢を一緒に探す。</dd>
+<dt>観察・記録</dt><dd>本人が選んだ調整と、調整した後の過ごしやすさ。</dd>
+</dl></details>
+<details class="strength-example"><summary>持ち物を忘れやすい</summary>
+<dl>
+<dt>活かせる強みの例</dt><dd>決まった置き場所や短い一覧があると、自分で確認できる場面</dd>
+<dt>困りやすい条件</dt><dd>帰り支度を急ぐときや、持ち物が普段と違う日に見落としが起きる</dd>
+<dt>試せる支援</dt><dd>帰る場所の近くに本人と作った持ち物リストを置く。普段と違う物だけ、本人が分かりやすい印をつける。</dd>
+<dt>観察・記録</dt><dd>どのタイミングなら確認しやすかったか。職員の声かけが必要だったか。</dd>
+</dl></details>
+</details>
+<details class="strength-domain"><summary>運動・感覚（4例）</summary>
+<details class="strength-example"><summary>両足ジャンプ・片足立ちで姿勢が崩れやすい</summary>
+<dl>
+<dt>活かせる強みの例</dt><dd>床の印や見本を使うと、自分で足の位置を整えられる場面</dd>
+<dt>困りやすい条件</dt><dd>動きを続ける、周囲に合わせて速く動くなど、条件が重なると難しい</dd>
+<dt>試せる支援</dt><dd>一つの動きずつ、安定した床で。足形を置き、ジャンプ・またぐ・見学から選べるようにする。必要に応じて職員がそばで見守る。</dd>
+<dt>観察・記録</dt><dd>本人が選んだ動き、足の位置、着地後の安定、疲れや痛みの訴え。</dd>
+</dl></details>
+<details class="strength-example"><summary>姿勢を保ちにくい・長く座ると疲れやすい</summary>
+<dl>
+<dt>活かせる強みの例</dt><dd>足が床につく、体の向きを選べるなど、条件が合うと取り組める場面</dd>
+<dt>困りやすい条件</dt><dd>足が浮く椅子、長い待ち時間、同じ姿勢が続く場面</dd>
+<dt>試せる支援</dt><dd>足が安定する椅子や足台を試し、立ってできる作業や短い休憩も選べるようにする。</dd>
+<dt>観察・記録</dt><dd>どの姿勢で取り組みやすかったか。本人が楽だと感じた時間や環境。</dd>
+</dl></details>
+<details class="strength-example"><summary>力加減の調整が難しい</summary>
+<dl>
+<dt>活かせる強みの例</dt><dd>目標物や距離が見えると、力を変えて試せる場面</dd>
+<dt>困りやすい条件</dt><dd>壊れやすい道具や、力の手がかりが少ない場面</dd>
+<dt>試せる支援</dt><dd>やわらかいボールを使い、近い的と遠い的から選んでもらう。「強すぎる」などの評価より、ボールがどこまで届いたかを一緒に見る。</dd>
+<dt>観察・記録</dt><dd>距離や道具を変えたとき、本人がどんな投げ方を選んだか。</dd>
+</dl></details>
+<details class="strength-example"><summary>音・光・人混みが気になりやすい</summary>
+<dl>
+<dt>活かせる強みの例</dt><dd>苦手な刺激や落ち着ける場所に気づき、自分なりに避けられる場面</dd>
+<dt>困りやすい条件</dt><dd>急な音や照明の変化、人が集中する場所で負担が増えることがある</dd>
+<dt>試せる支援</dt><dd>始まる前に音や混み具合を知らせ、静かな席や離れた場所を選べるようにする。遮音具は本人が希望し、安全上の合図も届く場面で使う。</dd>
+<dt>観察・記録</dt><dd>何の刺激が負担だったか。場所や道具を変えて本人はどう感じたか。</dd>
+</dl></details>
+</details>
+<details class="strength-domain"><summary>認知・行動（4例）</summary>
+<details class="strength-example"><summary>予定変更や活動の切り替えで戸惑う</summary>
+<dl>
+<dt>活かせる強みの例</dt><dd>慣れた手順や予定をよく覚えている場面</dd>
+<dt>困りやすい条件</dt><dd>突然の変更や、今の活動の終わりが見えない場面</dd>
+<dt>試せる支援</dt><dd>「変わること」と「同じこと」を一つずつ示す。片付けやゲームは、あと何回・どこまでで終わるかを本人と決める。</dd>
+<dt>観察・記録</dt><dd>変更を知った後に本人が選んだ行動と、予告や見える手がかりの使いやすさ。</dd>
+</dl></details>
+<details class="strength-example"><summary>注意がそれる・活動を始めにくい</summary>
+<dl>
+<dt>活かせる強みの例</dt><dd>興味がある活動や、始め方が分かる作業に取り組める場面</dd>
+<dt>困りやすい条件</dt><dd>指示が長い、物音が多い、最初の一歩が曖昧な場面</dd>
+<dt>試せる支援</dt><dd>「まず用紙を出す」など最初の一つだけ伝える。道具を必要な分だけ出し、短い区切りと休憩を本人と決める。</dd>
+<dt>観察・記録</dt><dd>何を手がかりに始められたか。集中しやすい時間や場所。</dd>
+</dl></details>
+<details class="strength-example"><summary>好きなことに没頭する・やり方を変えにくい</summary>
+<dl>
+<dt>活かせる強みの例</dt><dd>詳しい知識、丁寧さ、最後まで試す姿勢が見える場面</dd>
+<dt>困りやすい条件</dt><dd>突然中断されたり、やり方が変わる理由が分からなかったりする場面</dd>
+<dt>試せる支援</dt><dd>得意なことを活動の一部に活かす。変える箇所を一つに絞って理由を伝え、今の方法と新しい方法を試すか本人と決める。</dd>
+<dt>観察・記録</dt><dd>本人が活かした知識や工夫。変更の説明や選択肢への反応。</dd>
+</dl></details>
+<details class="strength-example"><summary>出来事の順番や時間を整理しにくい</summary>
+<dl>
+<dt>活かせる強みの例</dt><dd>写真や場所を手がかりに、具体的な場面を思い出せることがある</dd>
+<dt>困りやすい条件</dt><dd>「この前」「あとで」のような曖昧な時間や、複数の出来事を一度に振り返る場面</dd>
+<dt>試せる支援</dt><dd>「最初・次・最後」をカードで並べる。順番が不明なときは一緒に確認し、本人が話したことと職員が確認した事実を分けて記録する。</dd>
+<dt>観察・記録</dt><dd>どの手がかりが役立ったか。順番の確認にどの程度の支援が必要だったか。</dd>
+</dl></details>
+</details>
+<details class="strength-domain"><summary>言語・コミュニケーション（4例）</summary>
+<details class="strength-example"><summary>長い口頭指示が入りにくい</summary>
+<dl>
+<dt>活かせる強みの例</dt><dd>短い言葉や見本を見て、やることを確かめられる場面</dd>
+<dt>困りやすい条件</dt><dd>一斉指示、周囲の音、手順が複数ある場面</dd>
+<dt>試せる支援</dt><dd>一文一動作にして、必要なら写真や実物を添える。返事だけで判断せず、「最初はどれを使う？」と選んでもらう。</dd>
+<dt>観察・記録</dt><dd>どの伝え方なら手順を確認できたか。困ったときに聞き直せたか。</dd>
+</dl></details>
+<details class="strength-example"><summary>読み書きや板書に時間がかかる</summary>
+<dl>
+<dt>活かせる強みの例</dt><dd>口頭なら説明できる、絵や実物なら理解を示せるなど、別の方法で力が見える場面</dd>
+<dt>困りやすい条件</dt><dd>聞きながら写す、小さい文字を追う、時間内に長く書く場面</dd>
+<dt>試せる支援</dt><dd>手元の見本や要点だけのプリントを渡す。活動の目的に応じて、口頭・指さし・入力などで答えられるようにする。</dd>
+<dt>観察・記録</dt><dd>読み・書きの負担を調整した後、本人がどの方法で理解を伝えられたか。</dd>
+</dl></details>
+<details class="strength-example"><summary>思ったことがすぐ口に出る・声が大きくなる</summary>
+<dl>
+<dt>活かせる強みの例</dt><dd>疑問や気づきをすぐに言葉にできる場面</dd>
+<dt>困りやすい条件</dt><dd>盛り上がった活動、待つ時間が長い場面、声量の目安が曖昧な場所</dd>
+<dt>試せる支援</dt><dd>発言したいことをメモに残す、合図で順番を示すなど、本人と方法を選ぶ。声量は場所に合わせた具体的な目安を一緒に確認する。</dd>
+<dt>観察・記録</dt><dd>発言する機会を確保できたか。メモや合図のうち、本人が使いやすかったもの。</dd>
+</dl></details>
+<details class="strength-example"><summary>困っても「手伝って」「やめて」が言いにくい</summary>
+<dl>
+<dt>活かせる強みの例</dt><dd>指さし、身ぶり、カードなどで希望を示せる場面</dd>
+<dt>困りやすい条件</dt><dd>返事を急がされたり、困った場面で言葉を選ぶ余裕がなかったりする</dd>
+<dt>試せる支援</dt><dd>「手伝って」「もう一度」「休みたい」を短い言葉やカードで用意する。本人が使った手段で受け止め、支援につなぐ。</dd>
+<dt>観察・記録</dt><dd>どんな場面で、どの手段なら伝えやすかったか。職員が応じた後の様子。</dd>
+</dl></details>
+</details>
+<details class="strength-domain"><summary>人間関係・社会性（4例）</summary>
+<details class="strength-example"><summary>集団に入りにくい・一人で過ごすことが多い</summary>
+<dl>
+<dt>活かせる強みの例</dt><dd>一人で落ち着ける遊びがある、安心できる相手と関われる場面</dd>
+<dt>困りやすい条件</dt><dd>人数が多い、役割が分からない、途中から入りにくい場面</dd>
+<dt>試せる支援</dt><dd>一人・見学・少人数・役割をもって参加から選べるようにする。本人が入りたいときだけ、入るきっかけを職員がつくる。</dd>
+<dt>観察・記録</dt><dd>本人が選んだ過ごし方と、安心して過ごせた条件。</dd>
+</dl></details>
+<details class="strength-example"><summary>相手との距離が近い・体や物に触れる</summary>
+<dl>
+<dt>活かせる強みの例</dt><dd>相手に関心を示す、声や別の手段で誘える場面</dd>
+<dt>困りやすい条件</dt><dd>遊びへの入り方が分からない、距離の目安や相手の意思が見えにくい場面</dd>
+<dt>試せる支援</dt><dd>嫌がる接触は止め、双方が距離を取れるようにする。落ち着いた後に「隣いい？」「貸して」を練習し、断られたら離れることも扱う。</dd>
+<dt>観察・記録</dt><dd>誘い方、相手の返事を待てた場面、職員の手がかりの程度。</dd>
+</dl></details>
+<details class="strength-example"><summary>特定の職員に相談が集中する</summary>
+<dl>
+<dt>活かせる強みの例</dt><dd>安心できる相手を見つけ、困ったときに頼れる場面</dd>
+<dt>困りやすい条件</dt><dd>担当者が不在、急な交代、他の職員との関わり方が分からない場面</dd>
+<dt>試せる支援</dt><dd>安心できる職員と一緒に、別の職員にも短い用件を伝える機会をつくる。不在の日は先に知らせ、相談先を本人と決める。</dd>
+<dt>観察・記録</dt><dd>安心して相談できた相手、相談の内容や伝え方、交代時に役立った手がかり。</dd>
+</dl></details>
+<details class="strength-example"><summary>言い合いで強い言葉が出る</summary>
+<dl>
+<dt>活かせる強みの例</dt><dd>落ち着いた場面なら、何が嫌だったかを伝えられることがある</dd>
+<dt>困りやすい条件</dt><dd>周囲に人が多い、気持ちが高ぶっている、説明を続けられる場面</dd>
+<dt>試せる支援</dt><dd>安全を確保し、声かけを短くして休む選択肢を出す。落ち着いてから個別に聞き、「やめて」「少し離れる」など本人が使えそうな方法を一緒に選ぶ。</dd>
+<dt>観察・記録</dt><dd>直前に起きたこと、本人の伝え方、落ち着きやすかった環境や関わり方。</dd>
+</dl></details>
+</details>
+<p class="note">参考資料
+<a href="https://www.cfa.go.jp/assets/contents/node/basic_page/field_ref_resources/7692b729-5944-45ee-bbd8-f0283126b7db/def1acaf/20241101_policies_shougaijishien_shisaku_guideline_tebiki_06.pdf" target="_blank" rel="noopener noreferrer">こども家庭庁｜放課後等デイサービスガイドライン（PDF）</a> ・
+<a href="https://cpedd.nise.go.jp/support/individual/" target="_blank" rel="noopener noreferrer">発達障害教育推進センター｜個に応じた指導・支援</a></p>
+</section>
+<section class="reading-room therapy-guide" id="therapy-guide" aria-labelledby="therapy-title"><h3 id="therapy-title">主な療育・支援の方法と活動</h3><p>分野を開くと、概要・活動例・実施のポイントを確認できます。運動や表現の活動と、専門的な療法・体系的なプログラムを区別して整理しています。</p><p class="note">以下は選択肢の紹介で、特定の事業所の実施内容や頻度を示すものではありません。本人の希望・強み・発達段階・環境を起点に、必要な支援を組み合わせます。</p>
+<details class="therapy-category"><summary>行動・学習</summary>
+<details id="method-aba">
+<summary>ABA（応用行動分析）とABC記録</summary><p class="method-type">行動の理解と支援の方法</p>
+<p>行動の前後の状況を観察し、本人が参加しやすくなる環境や関わり方を考えます。ABC記録では、前に何があったか（A）、見えた行動（B）、その後に何が起きたか（C）を書き分けます。</p>
+<p><strong>活動例</strong>　取り組みやすい小さな手順に分け、本人に伝わる言葉で具体的にほめる。シールなどは本人が好む場合に使う。</p><p><strong>実施のポイント</strong>　大人の指示への従順さだけを目標にせず、本人の意思表示、生活のしやすさ、環境の調整を重視する。</p><div class="reading-example">
+<strong>ABC記録の架空例</strong>
+<dl><dt>A・行動の前</dt><dd>職員が全体に「片付けよう」と声をかけた。</dd><dt>B・見えた行動</dt><dd>本人はブロックを持ったまま、机のそばに立っていた。</dd><dt>C・行動の後</dt><dd>職員が片付け箱を指さすと、本人はブロックを箱に入れた。</dd></dl>
+<p>次回は、片付け先を見えるようにして伝え、本人がどう動くかを観察する。似た場面をいくつか見て、支援が合っているかを確かめます。</p>
+</div>
+<ul>
+<li><a href="https://www.jstage.jst.go.jp/article/uekusat/21/0/21_81/_article/-char/ja/" target="_blank" rel="noopener noreferrer">ABC分析を取り入れた教師向けリーフレットの活用事例</a><small>植草学園短期大学紀要・J-STAGE｜学級での実践を扱った研究報告</small></li>
+</ul>
+</details>
+<details class="therapy-method"><summary>TEACCHと構造化</summary><p class="method-type">支援の考え方</p><dl><dt>概要・ねらい</dt><dd>空間・予定・手順・終わりを視覚的に整理し、見通しを持ちやすくする。</dd><dt>活動例</dt><dd>予定カード、作業の順番の表示、終わった物を入れる箱。</dd><dt>実施のポイント</dt><dd>TEACCHは包括的な支援の枠組み。構造化はその主要な方法で、本人の理解に合わせて写真・文字・実物を選ぶ。</dd></dl></details>
+<details class="therapy-method"><summary>コグトレ®</summary><p class="method-type">体系的なプログラム</p><dl><dt>概要・ねらい</dt><dd>学習面・身体面・社会面の3つの側面から、生活や学習の土台を支える。</dd><dt>活動例</dt><dd>覚える・写す・見つける・数える・想像する課題、身体の位置や対人場面を考える課題。</dd><dt>実施のポイント</dt><dd>一般的な点つなぎや記憶遊びを、すべてコグトレと呼ぶわけではない。課題の難しさや本人の負担を調整する。</dd></dl></details>
+</details>
+<details class="therapy-category"><summary>コミュニケーション・社会性</summary>
+<details class="therapy-method"><summary>SST（ソーシャルスキルトレーニング）</summary><p class="method-type">支援方法</p><dl><dt>概要・ねらい</dt><dd>本人が必要とする対人場面の伝え方・関わり方を練習する。</dd><dt>活動例</dt><dd>「貸して」「入れて」「やめて」「手伝って」、順番待ち、断り方のロールプレイ。</dd><dt>実施のポイント</dt><dd>正解を押し付けず、本人が使える言葉・カード・身ぶりを選ぶ。見学も選べるようにする。</dd></dl></details>
+<details class="therapy-method"><summary>PECS®（絵カード交換式コミュニケーションシステム）</summary><p class="method-type">体系的なプログラム</p><dl><dt>概要・ねらい</dt><dd>絵カードの交換から、自発的に相手へ伝えるやりとりを段階的に学ぶ。</dd><dt>活動例</dt><dd>欲しい物の絵カードを相手に渡して要求を伝える。</dd><dt>実施のポイント</dt><dd>6つのフェーズからなる方法。絵カードを見せる支援全般とは区別し、手順を学んだ支援者が取り組む。</dd></dl></details>
+<details class="therapy-method"><summary>ソーシャルストーリーズ™／コミック会話</summary><p class="method-type">場面を理解する支援</p><dl><dt>概要・ねらい</dt><dd>状況や選択肢を文章・絵で分かりやすく共有し、本人の理解を助ける。</dd><dt>活動例</dt><dd>順番を待つ場面を短い文で説明する、吹き出しを使って会話を振り返る。</dd><dt>実施のポイント</dt><dd>ソーシャルストーリーズには作成基準がある。一般の説明カードとは区別する。相手の気持ちを決めつけず、分からない部分は分からないと扱う。</dd></dl></details>
+<details class="therapy-method"><summary>言語聴覚士（ST）による支援／日常のことばの支援</summary><p class="method-type">専門職の支援・日常支援</p><dl><dt>概要・ねらい</dt><dd>話す・聞く・理解する・伝える方法を、本人の状態に合わせて支える。</dd><dt>活動例</dt><dd>絵や実物を使った語彙のやりとり、会話遊び、必要に応じた発音の練習。</dd><dt>実施のポイント</dt><dd>発音や聞こえなどの評価・専門的な訓練はST等と連携する。口の体操だけで発音が改善すると説明しない。</dd></dl></details>
+</details>
+<details class="therapy-category"><summary>身体・感覚・生活動作</summary>
+<details class="therapy-method"><summary>感覚統合療法／感覚に配慮した活動</summary><p class="method-type">専門的な療法・日常支援</p><dl><dt>概要・ねらい</dt><dd>感覚の受け取り方と生活上の困りごとを評価し、参加しやすい活動や環境を考える。</dd><dt>活動例</dt><dd>専門的な計画に沿った揺れ・バランスの活動、日常の粘土遊びや刺激量の調整。</dd><dt>実施のポイント</dt><dd>ブランコやトランポリンで遊ぶだけで感覚統合療法になるわけではない。刺激への反応を見て、嫌がる刺激を無理に与えない。</dd></dl></details>
+<details class="therapy-method"><summary>作業療法士（OT）による支援／生活動作の練習</summary><p class="method-type">専門職の支援・日常支援</p><dl><dt>概要・ねらい</dt><dd>遊び・身支度・学習など、本人にとって大切な活動への参加を支える。</dd><dt>活動例</dt><dd>はさみ、書字、ボタン、着替え。道具や机・椅子、手順の調整。</dd><dt>実施のポイント</dt><dd>手先の訓練だけに限らない。動作・環境・道具を合わせて考え、専門的な評価や支援はOTと連携する。</dd></dl></details>
+</details>
+<details class="therapy-category"><summary>運動・リズム</summary>
+<details class="therapy-method"><summary>運動療育</summary><p class="method-type">活動の総称</p><dl><dt>概要・ねらい</dt><dd>全身を使う遊びを通して、姿勢・バランス・協調した動きの経験を重ねる。</dd><dt>活動例</dt><dd>サーキット、平均台、跳び箱、ボール遊び、縄跳び。</dd><dt>実施のポイント</dt><dd>高さ・速さ・回数は本人に合わせる。できる形を選び、補助や休憩を用意する。</dd></dl></details>
+<details class="therapy-method"><summary>ムーブメント教育・療法</summary><p class="method-type">教育・支援の方法</p><dl><dt>概要・ねらい</dt><dd>動きを通して、身体意識や空間の理解、人との関わりを総合的に扱う。</dd><dt>活動例</dt><dd>スカーフ、パラシュート、フープを使う遊び、体の部位や位置を意識する遊び。</dd><dt>実施のポイント</dt><dd>単なる運動の別名ではない。本人の発達や興味に合わせて活動を組み立てる。</dd></dl></details>
+<details class="therapy-method"><summary>見る力を使う遊び（ビジョントレーニングと呼ばれる活動）</summary><p class="method-type">活動・専門的支援との区別が必要</p><dl><dt>概要・ねらい</dt><dd>目で対象を追う・見比べる・見ながら手を動かす経験をつくる。</dd><dt>活動例</dt><dd>ゆっくり動くボールを追う、同じ絵を探す、ボールキャッチ。</dd><dt>実施のポイント</dt><dd>学習障がいや読み書きの困難がこれだけで改善するとはいえない。見えにくさ・複視・頭痛などがある場合は眼科に相談し、医療としての視能訓練と区別する。</dd></dl></details>
+<details class="therapy-method"><summary>リトミック</summary><p class="method-type">音楽教育を取り入れた活動</p><dl><dt>概要・ねらい</dt><dd>音やリズムを聞き、動きで表す経験を重ねる。</dd><dt>活動例</dt><dd>曲の速さに合わせて歩く、音が止まったら止まる、鈴・太鼓・スカーフ遊び。</dd><dt>実施のポイント</dt><dd>聴覚の敏感さに配慮して音量を調整する。聞くだけ・見学など参加方法を選べるようにする。</dd></dl></details>
+<details class="therapy-method"><summary>ダンス・リズム遊び</summary><p class="method-type">活動</p><dl><dt>概要・ねらい</dt><dd>動きをまねる、自分なりに表す、人とタイミングを合わせる経験をつくる。</dd><dt>活動例</dt><dd>手遊び歌、まねっこダンス、座ったままのリズム遊び。</dd><dt>実施のポイント</dt><dd>正確な模倣だけを求めず、本人が楽しめる動きや参加の仕方を尊重する。</dd></dl></details>
+</details>
+<details class="therapy-category"><summary>体験・生活</summary>
+<details class="therapy-method"><summary>水遊び・プール活動</summary><p class="method-type">活動</p><dl><dt>概要・ねらい</dt><dd>水の感触や浮力に触れ、遊びや全身運動の経験をつくる。</dd><dt>活動例</dt><dd>容器への水移し、水かけ遊び、補助具を使った水中活動。</dd><dt>実施のポイント</dt><dd>水が苦手な場合は無理に入らない。体調確認と監視を行い、浅い水でも目を離さない。</dd></dl></details>
+<details class="therapy-method"><summary>クッキング活動</summary><p class="method-type">活動</p><dl><dt>概要・ねらい</dt><dd>手順の理解、道具の操作、選ぶ・分担する経験をつくる。</dd><dt>活動例</dt><dd>おにぎり、ホットケーキ、材料を量る・混ぜる活動。</dd><dt>実施のポイント</dt><dd>アレルギー、衛生、やけど、誤嚥に配慮する。触る・食べることを強制しない。</dd></dl></details>
+<details class="therapy-method"><summary>園芸・自然体験</summary><p class="method-type">活動</p><dl><dt>概要・ねらい</dt><dd>季節の変化や感触を楽しみ、世話や観察に参加する経験をつくる。</dd><dt>活動例</dt><dd>野菜の栽培、水やり、散歩、季節の自然遊び。</dd><dt>実施のポイント</dt><dd>虫・土の苦手さ、暑さ、植物の安全性に配慮する。世話の役割は本人と選ぶ。</dd></dl></details>
+<details class="therapy-method"><summary>ホースセラピー・乗馬を取り入れた支援</summary><p class="method-type">専門的な体験活動</p><dl><dt>概要・ねらい</dt><dd>馬との関わりや乗馬を、身体活動・交流の機会として取り入れる。</dd><dt>活動例</dt><dd>馬の世話、引き馬、本人に合った補助のある乗馬。</dd><dt>実施のポイント</dt><dd>医療的な乗馬療法と一般の乗馬体験は同じではない。実施施設・専門性・体調を確認し、姿勢や情緒への効果を一律に保証しない。</dd></dl></details>
+</details>
+<details class="therapy-category"><summary>情緒・表現・家庭</summary>
+<details class="therapy-method"><summary>遊戯療法／遊びを通した関わり</summary><p class="method-type">心理療法・日常支援</p><dl><dt>概要・ねらい</dt><dd>安心できる関係の中で、遊びを通じて気持ちや体験を表現する機会を支える。</dd><dt>活動例</dt><dd>ごっこ遊び、人形遊び、本人が選ぶ遊び。</dd><dt>実施のポイント</dt><dd>心理療法としての遊戯療法は専門的な枠組みで行う。日常の遊びやごっこ遊び全般とは区別する。</dd></dl></details>
+<details class="therapy-method"><summary>音楽療法／音楽活動</summary><p class="method-type">専門的支援・活動</p><dl><dt>概要・ねらい</dt><dd>音楽を使い、本人に合った表現・交流・参加の機会をつくる。</dd><dt>活動例</dt><dd>楽器のやりとり、歌う・聴く活動。</dd><dt>実施のポイント</dt><dd>評価や目標に基づく音楽療法と、一般の楽器遊びは区別する。音量や音への好みを確認する。</dd></dl></details>
+<details class="therapy-method"><summary>アート活動</summary><p class="method-type">活動</p><dl><dt>概要・ねらい</dt><dd>言葉以外でも選ぶ・表す・作る経験を支える。</dd><dt>活動例</dt><dd>描画、粘土、工作、素材選び。</dd><dt>実施のポイント</dt><dd>作品から心理状態を断定しない。素材に触れることや完成・発表を強制しない。</dd></dl></details>
+<details class="therapy-method"><summary>ペアレント・トレーニング</summary><p class="method-type">保護者向けの支援プログラム</p><dl><dt>概要・ねらい</dt><dd>子どもの行動を理解し、家庭で使える関わり方を保護者と学ぶ。</dd><dt>活動例</dt><dd>行動の観察、具体的なほめ方、短く分かりやすい伝え方の練習。</dd><dt>実施のポイント</dt><dd>保護者を責めるためのものではない。家庭の負担や希望を聞き、実行しやすい方法を一緒に選ぶ。</dd></dl></details>
+</details>
+<details><summary>選び方・振り返り・参考資料</summary><p>活動名だけで選ばず、「どの場面を過ごしやすくしたいか」「本人はどう感じたか」「どんな手がかりが役立ったか」を記録します。方法ごとに研究の蓄積や対象が異なり、ここで示すねらいは個別の効果を保証するものではありません。</p><p>OT・ST・心理などの専門職による評価や介入は、配置・研修・連携体制に合わせて行います。5領域は固定の分類ではなく、ひとつの活動が複数の領域に関係します。</p><ul>
+<li><a href="https://teacch.com/resources/teacch-tips/english/1-visual-schedule/" target="_blank" rel="noopener noreferrer">TEACCH Autism Program｜視覚的スケジュール</a></li>
+<li><a href="https://cog-tr.net/cogtr/" target="_blank" rel="noopener noreferrer">日本COG-TR学会｜コグトレの3つの側面</a></li>
+<li><a href="https://www.pecs-japan.com/documents/PECS-BriefDescription.pdf" target="_blank" rel="noopener noreferrer">Pyramid｜PECSの概要（PDF）</a></li>
+<li><a href="https://si-japan.net/workshop/" target="_blank" rel="noopener noreferrer">日本感覚統合学会｜実践に必要な知識・評価・研修</a></li>
+<li><a href="https://jamet-npo.jp/" target="_blank" rel="noopener noreferrer">日本ムーブメント教育・療法協会</a></li>
+<li><a href="https://www.rehab.go.jp/ddis/howto/parents/" target="_blank" rel="noopener noreferrer">国立障害者リハビリテーションセンター｜家族支援</a></li>
+<li><a href="https://www.aapos.org/glossary/vision-therapy" target="_blank" rel="noopener noreferrer">AAPOS｜視覚訓練と学習上の困難（英語）</a></li>
+<li><a href="https://apps.asha.org/EvidenceMaps/Articles/ArticleSummary/1a12cafa-810b-4ecc-b2b4-39f035563b2c" target="_blank" rel="noopener noreferrer">ASHA｜口の運動と発音に関する研究レビュー（英語）</a></li>
+</ul><p class="note">整理日：2026年11月13日。参考資料は用語や注意点の確認用であり、すべての活動について効果を網羅的に評価した一覧ではありません。</p></details></section>
+<section class="reading-room" id="support-reading" aria-labelledby="reading-title">
+<h3 id="reading-title">テーマ別の参考資料</h3>
+<details>
+<summary>5領域と個別支援計画</summary>
+<p>5領域は「健康・生活」「運動・感覚」「認知・行動」「言語・コミュニケーション」「人間関係・社会性」です。本人の様子を複数の視点から見て、支援内容と関係する領域を考えるときに使えます。</p>
+<ul>
+<li><a href="https://www.cfa.go.jp/assets/contents/node/basic_page/field_ref_resources/7692b729-5944-45ee-bbd8-f0283126b7db/b4c800f4/20241101_policies_shougaijishien_shisaku_guideline_tebiki_01.pdf" target="_blank" rel="noopener noreferrer">児童発達支援ガイドライン（概要・PDF）</a><small>こども家庭庁｜未就学のお子さんの本人支援を整理する</small></li>
+<li><a href="https://www.cfa.go.jp/assets/contents/node/basic_page/field_ref_resources/7692b729-5944-45ee-bbd8-f0283126b7db/04b4370f/20241101_policies_shougaijishien_shisaku_guideline_tebiki_05.pdf" target="_blank" rel="noopener noreferrer">放課後等デイサービスガイドライン（概要・PDF）</a><small>こども家庭庁｜学齢期のお子さんの本人支援を整理する</small></li>
+<li><a href="https://www.cfa.go.jp/assets/contents/node/basic_page/field_ref_resources/253aba4f-3ce0-4aa1-a777-3d42440f1ca2/86124129/20240520_policies_shougaijishien_shisaku_hoshukaitei_99.pdf" target="_blank" rel="noopener noreferrer">個別支援計画の記載のポイント・参考記載例（PDF）</a><small>こども家庭庁｜計画に支援内容や5領域とのつながりを書くときに</small></li>
+</ul>
+<p><a href="#plan">個別支援計画の下書きを開く ↓</a></p>
+</details>
+
+<details>
+<summary>学童期・思春期の発達障がい支援</summary>
+<p>本人に困っている場面や希望する配慮を聞き、伝え方や課題の見せ方を一緒に考えるときの資料です。学校や相談機関と連携するときにも参照できます。</p>
+<ul>
+<li><a href="https://www.pref.tokushima.lg.jp/hattatsu/hanamizuki/5021071/5019465/" target="_blank" rel="noopener noreferrer">思春期</a><small>とくしま発達障がい総合サイト｜本人の自己理解や進路を考えるときに</small></li>
+<li><a href="https://hattatsu.go.jp/person_family/child_puberty/lead-to-support-child-puberty/" target="_blank" rel="noopener noreferrer">支援につながる【学童期・思春期】</a><small>発達障害ナビポータル｜本人や家族が相談できる学校内外の窓口</small></li>
+<li><a href="https://inclusive.nise.go.jp/plugin/databases/detail/31/42/43" target="_blank" rel="noopener noreferrer">中学3年生への合理的配慮の事例</a><small>国立特別支援教育総合研究所｜提出期限を分かりやすく伝えたり、欠席時にノートの写しを渡したりした事例</small></li>
+<li><a href="https://www.cfa.go.jp/assets/contents/node/basic_page/field_ref_resources/7692b729-5944-45ee-bbd8-f0283126b7db/a14c5632/20241101_policies_shougaijishien_shisaku_guideline_tebiki_15.pdf" target="_blank" rel="noopener noreferrer">こどもの意思の尊重に関する手引き（PDF）</a><small>こども家庭庁｜本人の意向を聞き、支援計画や日々の支援に反映する考え方</small></li>
+<li><a href="https://cpedd.nise.go.jp/support/individual/f5014db0e24fc7a74c8176e8f494129c/" target="_blank" rel="noopener noreferrer">状況にあった応答をするための指導・支援</a><small>発達障害教育推進センター｜具体的な伝え方やロールプレイの活用</small></li>
+<li><a href="https://www.mext.go.jp/content/20260326-mxt_kyousei02-000014005-001.pdf" target="_blank" rel="noopener noreferrer">「生命の安全教育」指導の手引き（PDF）</a><small>文部科学省｜中学校・高校で扱う境界線、同意、SNS、相談の学習</small></li>
+</ul>
+<div class="teen-support">
+  <h4>放デイでの関わり方</h4>
+  <ul>
+    <li><strong>本人に先に聞く。</strong> 年齢に合った言葉で「何ならやれそう？」「何があると過ごしやすい？」と聞く。会話のほか、選択カードやメモでも答えられるようにする。</li>
+    <li><strong>休む・見学する選択も用意する。</strong> 来所直後は静かに過ごしたい、先に流れを知りたいなど、本人の希望に合わせて参加の仕方を調整する。</li>
+    <li><strong>家族と具体的な事実を共有する。</strong> 「落ち着いて過ごせた」だけでなく、「予定を紙で確認すると、自分から準備を始めた」など、本人の強みが見えた場面と役立った工夫を伝える。共有する内容は、可能な範囲で本人にも確認する。</li>
+  </ul>
+
+  <details>
+    <summary>場面別の対応例（4例）</summary>
+    <h5>「やりたくない」「だるい」と言う</h5>
+    <p><strong>確かめること</strong> 疲れ、活動への興味、手順や終わりの分かりやすさ、人前で失敗したくない気持ちなど。理由は本人に確認できる範囲で聞く。</p>
+    <p><strong>関わり方</strong> 「材料を準備する・別の作業をする・少し休んでから決める、どれがよさそう？」と伝える。得意なことを活かす役は、本人が希望する場合に提案する。見学や途中参加も選べるようにする。</p>
+    <h5>職員に強い言葉が出る</h5>
+    <p><strong>確かめること</strong> 直前にあった出来事、声かけ、周囲の音や人の多さ、本人が伝えようとしたこと。</p>
+    <p><strong>関わり方</strong> 安全を確保し、声かけを短くして刺激を減らす。「ここで少し休む？ あっちで休む？」など、平時に決めた休憩の合図や場所を使えるようにする。本人が落ち着いて話せるときに、人目に配慮し、本人が話しやすい職員と振り返る。</p>
+    <h5>スマホやゲームを終える切り替えが難しい</h5>
+    <p><strong>確かめること</strong> 終了を予測できたか、保存や対戦の区切りがあったか、次にすることが分かっていたか。</p>
+    <p><strong>関わり方</strong> 始める前に「何時まで？」「どんな合図なら分かりやすい？」を一緒に決める。本人が選んだタイマーや表示で予告し、「次は席に移る・少し休む」など終わった後の行動も伝える。セーブなどの区切りを踏まえて、終わりの約束を調整する。</p>
+    <h5>近づきすぎる・相手の体に触れる</h5>
+    <p><strong>確かめること</strong> 本人と相手の気持ち、場面、相手が距離を取ったり断ったりしたときの反応。性別にかかわらず、双方の境界線を確認する。</p>
+    <p><strong>関わり方</strong> 相手が嫌がる接触はその場で止めて距離を確保する。落ち着いてから本人が話しやすい職員が個別に、「近づいていい？」「今は離れてほしい」などを具体的に伝える。相手が断ったり返事がなかったりしたときは待つ。連絡先や写真の共有も同じ考え方で扱う。</p>
+  </details>
+
+  <details>
+    <summary>SSTで練習できること（4テーマ）</summary>
+    <p>本人が使ってみたい場面を選ぶ → 職員が短い見本を示す → 本人が言い方や手段を選ぶ → 使いやすさを一緒に振り返る。参加の仕方は、見学・カード選択・ロールプレイから選べます。架空の場面を使い、個人的な経験を話す必要はありません。</p>
+    <ol>
+      <li><strong>イライラに気づき、休む。</strong> 「イライラ温度計」などで本人のサインを考え、休憩カード・その場から離れる・水を飲むなどから、自分に合う方法を選んで練習する。秒数は決めつけず、落ち着くまでに必要な時間を尊重する。</li>
+      <li><strong>無理な誘いを断る。</strong> 課金や宿題を見せるよう頼まれた架空場面で、「私は今回はやめとく」「今は返事しない」「あとで相談する」を試す。押しが強い相手から離れる選択も練習する。</li>
+      <li><strong>距離感とSNS。</strong> 「ここに座っていい？」と聞く、断られたら離れる、返事を急かさない、友だちの写真や連絡先を許可なく送らない。架空のチャットを見て、返信する・保留する・相談するから選ぶ。</li>
+      <li><strong>助けを求める。</strong> 学校や職場体験などを想定して、「ここが分からない」「手順をもう一度見せて」「あとで相談したい」を練習する。話す・カードを出す・メモを渡すなど、使える手段を選ぶ。</li>
+    </ol>
+  </details>
+
+  <details>
+    <summary>個別支援計画の記載例（3ケース）</summary>
+    <p>以下は架空例です。「放デイでどんな過ごし方がしやすい？」などを本人に聞き、本人の希望、観察した事実、職員が試す支援案を分けて記録します。評価では本人の行動と、役立った環境や声かけの両方を見ます。</p>
+    <h5>A｜気持ちが高ぶったときに休む方法を選ぶ</h5>
+    <dl><dt>観察の例</dt><dd>予定が変わったと伝えた後に声が大きくなった。休憩カードを示すと、本人が静かな席を選んだ。</dd><dt>長期目標</dt><dd>気持ちが高ぶったとき、自分に合う方法で休憩や手助けを求められる。</dd><dt>短期目標</dt><dd>予定変更の場面で、職員の短い声かけやカードを手がかりに、休む場所や方法を選んで伝える。</dd><dt>支援・評価</dt><dd>平時に合図と場所を確認する。休憩を選べた場面、使った手段、職員の声かけの有無、本人の感想を記録する。</dd><dt>関連する領域の例</dt><dd>健康・生活（休息）、認知・行動（予定変更への対応）、言語・コミュニケーション（援助の依頼）。</dd></dl>
+    <h5>B｜活動の参加方法を自分で選ぶ</h5>
+    <dl><dt>観察の例</dt><dd>集団工作への誘いには「やらない」と答えた。材料の準備を提案すると、本人は準備を選んだ。</dd><dt>長期目標</dt><dd>自分に合う活動や関わり方を選んで伝えられる。</dd><dt>短期目標</dt><dd>活動前に流れを確認し、参加・見学・別作業・休憩から、その日の過ごし方を一つ選んで伝える。</dd><dt>支援・評価</dt><dd>予定と選択肢を短く示し、後から選び直せるようにする。選んだ内容、選べた条件、本人が続けたいと思った点を記録する。</dd><dt>関連する領域の例</dt><dd>認知・行動（見通し）、人間関係・社会性（活動への関わり方）。</dd></dl>
+    <h5>C｜相手の意向を確かめ、自分の希望も伝える</h5>
+    <dl><dt>観察の例</dt><dd>遊びに誘うときに相手の肩に触れた。職員が言い方を示すと、「一緒に遊ぶ？」と声で誘った。</dd><dt>長期目標</dt><dd>自分と相手の希望や境界線を尊重しながら関われる。</dd><dt>短期目標</dt><dd>練習や職員が見守る遊びの場面で、近づく前に一言確認し、相手が断ったときは距離を取る。</dd><dt>支援・評価</dt><dd>誘い方・断り方を本人と練習し、必要に応じて職員が見本を示す。使った言葉や手段、相手の返事を待てた場面、職員の支援の程度を記録する。</dd><dt>関連する領域の例</dt><dd>言語・コミュニケーション（確認と意思表示）、人間関係・社会性（境界線と関係づくり）。</dd></dl>
+    <p>5領域全体の視点で本人のニーズを確認し、各支援に具体的につながる領域を記載します。見直しの際は、本人の希望や過ごしやすさが変わっていないかも確かめます。</p>
+    <p><a href="#plan">個別支援計画の下書きを開く ↓</a></p>
+  </details>
+</div>
+
+</details>
+</section>
+<details id="support-examples" class="support-examples">
+<summary>支援例</summary>
+<div class="support-examples-body">
+<div class="support-tools">
+<label for="support-filter">領域で絞る<select id="support-filter"><option value="all">すべての領域</option><option value="life">健康・生活</option><option value="motor">運動・感覚</option><option value="cognition">認知・行動</option><option value="communication">言語・コミュニケーション</option><option value="social">人間関係・社会性</option></select></label>
+<label for="support-search">キーワードで探す<input id="support-search" type="search" placeholder="例：順番、手洗い、ジャンプ"></label>
+</div>
+<p id="support-count" class="note" role="status"></p>
+<div class="support-list">
+<details class="support-card" data-category="life">
+<summary><span class="support-title">手洗いの手順が途中で止まる</span></summary>
+<div class="support-card-body">
+<p class="support-domain">健康・生活</p>
+<p><strong>よくある場面</strong>　<span data-field="scene">水を出したあと、せっけんやすすぎに進みにくい。</span></p>
+<p><strong>支援の工夫</strong>　<span data-field="support">洗面台に短い手順カードを置き、迷ったときに一緒に次の絵を確認する。</span></p>
+<p><strong>観察すること</strong>　<span data-field="observe">どの手順を自分で進めたか、どの手がかりが役立ったか。</span></p>
+<div class="support-actions"></div>
+</div>
+</details>
+<details class="support-card" data-category="life">
+<summary><span class="support-title">荷物の片付けに迷う</span></summary>
+<div class="support-card-body">
+<p class="support-domain">健康・生活</p>
+<p><strong>よくある場面</strong>　<span data-field="scene">来所時に持ち物をどこへ置くか探している。</span></p>
+<p><strong>支援の工夫</strong>　<span data-field="support">棚に写真や色の目印を付け、本人と置き場所を確認する。</span></p>
+<p><strong>観察すること</strong>　<span data-field="observe">目印を見て置き場所を見つけたか、どこで立ち止まったか。</span></p>
+<div class="support-actions"></div>
+</div>
+</details>
+<details class="support-card" data-category="life">
+<summary><span class="support-title">疲れや休みたい気持ちを伝えにくい</span></summary>
+<div class="support-card-body">
+<p class="support-domain">健康・生活</p>
+<p><strong>よくある場面</strong>　<span data-field="scene">遊びを続けるうちに動きがゆっくりになることがある。</span></p>
+<p><strong>支援の工夫</strong>　<span data-field="support">休める場所を先に伝え、「続ける・休む」をカードで選べるようにする。</span></p>
+<p><strong>観察すること</strong>　<span data-field="observe">本人が選んだこと、休憩前後に見られた様子。</span></p>
+<div class="support-actions"></div>
+</div>
+</details>
+<details class="support-card" data-category="life">
+<summary><span class="support-title">着替えで服の前後に迷う</span></summary>
+<div class="support-card-body">
+<p class="support-domain">健康・生活</p>
+<p><strong>よくある場面</strong>　<span data-field="scene">服を広げても、どちらから着始めるか分かりにくい。</span></p>
+<p><strong>支援の工夫</strong>　<span data-field="support">本人が見つけやすい前後の目印を一緒に決め、服を置く向きをそろえる。</span></p>
+<p><strong>観察すること</strong>　<span data-field="observe">どの目印を使ったか、どの工程で声かけが必要だったか。</span></p>
+<div class="support-actions"></div>
+</div>
+</details>
+<details class="support-card" data-category="life" data-keywords="フラッシュバック トラウマ こわい">
+<summary><span class="support-title">つらい体験を思い出したように見え、急に強く動揺する</span></summary>
+<div class="support-card-body">
+<p class="support-domain">健康・生活</p>
+<p><strong>よくある場面</strong>　<span data-field="scene">音やことばのあとで急に身をすくめる、泣く、動きが止まるなど、強い動揺が見られる。</span></p>
+<p><strong>支援の工夫</strong>　<span data-field="support">安全と刺激の少ない環境を優先する。落ち着いた声でそばにいることを伝え、本人が望む距離や場所を選べるようにする。体験の詳細をその場で無理に聞き出さず、続くときは責任者と共有し、必要に応じて専門職につなぐ。</span></p>
+<p><strong>観察すること</strong>　<span data-field="observe">直前の状況、実際に見られた反応、本人が選んだこと、安心につながった環境を記録する。</span></p>
+<div class="support-actions"></div>
+</div>
+</details>
+<details class="support-card" data-category="life" data-keywords="コンプレックス 容姿 外見 隠す">
+<summary><span class="support-title">顔や体の一部を隠して過ごす</span></summary>
+<div class="support-card-body">
+<p class="support-domain">健康・生活</p>
+<p><strong>よくある場面</strong>　<span data-field="scene">写真や人前に出る場面で、顔や体の一部を隠して過ごしたり、参加をためらったりする。</span></p>
+<p><strong>支援の工夫</strong>　<span data-field="support">人前で理由を尋ねたり、無理に見せるよう促したりせず、本人が安心できる参加方法を選べるようにする。話したい様子があれば個別に聞き、からかいなどがあれば安全に関われる環境を整える。</span></p>
+<p><strong>観察すること</strong>　<span data-field="observe">安心して参加できた条件、本人の希望、周りからの声かけや関わり。</span></p>
+<div class="support-actions"></div>
+</div>
+</details>
+<details class="support-card" data-category="motor">
+<summary><span class="support-title">両足ジャンプや着地が難しい</span></summary>
+<div class="support-card-body">
+<p class="support-domain">運動・感覚</p>
+<p><strong>よくある場面</strong>　<span data-field="scene">両足の踏み切りや着地のタイミングがそろいにくいことがある。</span></p>
+<p><strong>支援の工夫</strong>　<span data-field="support">床の足形に歩いて乗るところから始め、本人が選んだ距離で小さく跳ぶ。</span></p>
+<p><strong>観察すること</strong>　<span data-field="observe">踏み切りと着地の様子、歩く・跳ぶなど本人が選んだ参加方法。</span></p>
+<div class="support-actions"></div>
+</div>
+</details>
+<details class="support-card" data-category="motor">
+<summary><span class="support-title">座っていると姿勢が崩れやすい</span></summary>
+<div class="support-card-body">
+<p class="support-domain">運動・感覚</p>
+<p><strong>よくある場面</strong>　<span data-field="scene">机にもたれたり、座る位置を変えたりすることがある。</span></p>
+<p><strong>支援の工夫</strong>　<span data-field="support">机といすの高さや足裏のつき方を確認し、本人と楽に座れる条件を探す。</span></p>
+<p><strong>観察すること</strong>　<span data-field="observe">足元の条件、姿勢を変えた場面、本人の座りやすさ。</span></p>
+<div class="support-actions"></div>
+</div>
+</details>
+<details class="support-card" data-category="motor">
+<summary><span class="support-title">大きな音や肌ざわりが気になる</span></summary>
+<div class="support-card-body">
+<p class="support-domain">運動・感覚</p>
+<p><strong>よくある場面</strong>　<span data-field="scene">拍手の音や素材の肌ざわりが負担になることがある。</span></p>
+<p><strong>支援の工夫</strong>　<span data-field="support">音が出る前に知らせ、静かな道具を選ぶ、離れた場所から見るなどの選択肢を用意する。</span></p>
+<p><strong>観察すること</strong>　<span data-field="observe">どの音や素材で反応があったか、本人が選んだ環境。</span></p>
+<div class="support-actions"></div>
+</div>
+</details>
+<details class="support-card" data-category="motor">
+<summary><span class="support-title">投げるときの力加減が難しい</span></summary>
+<div class="support-card-body">
+<p class="support-domain">運動・感覚</p>
+<p><strong>よくある場面</strong>　<span data-field="scene">ボールが的を越えたり、手前で落ちたりすることがある。</span></p>
+<p><strong>支援の工夫</strong>　<span data-field="support">新聞紙ボールと大きなかごを使い、本人が距離を選べるようにする。</span></p>
+<p><strong>観察すること</strong>　<span data-field="observe">選んだ距離や投げ方、道具を変えた前後での様子。</span></p>
+<div class="support-actions"></div>
+</div>
+</details>
+<details class="support-card" data-category="cognition">
+<summary><span class="support-title">終わりや次の予定が見えにくい</span></summary>
+<div class="support-card-body">
+<p class="support-domain">認知・行動</p>
+<p><strong>よくある場面</strong>　<span data-field="scene">活動の終了や予定変更が分かりづらく、次の行動に移りにくい。</span></p>
+<p><strong>支援の工夫</strong>　<span data-field="support">「いま・つぎ」を絵で示し、変更があれば変わった部分を先に確認する。</span></p>
+<p><strong>観察すること</strong>　<span data-field="observe">どの合図で見通しを持てたか、移る前に本人が選んだこと。</span></p>
+<div class="support-actions"></div>
+</div>
+</details>
+<details class="support-card" data-category="cognition">
+<summary><span class="support-title">道具を見分けにくい</span></summary>
+<div class="support-card-body">
+<p class="support-domain">認知・行動</p>
+<p><strong>よくある場面</strong>　<span data-field="scene">似た道具が並ぶと、使うものを選ぶのに迷う。</span></p>
+<p><strong>支援の工夫</strong>　<span data-field="support">使う道具だけを取りやすく並べ、置き場所に写真を付ける。</span></p>
+<p><strong>観察すること</strong>　<span data-field="observe">選択肢の数や並べ方で、探し方がどう変わったか。</span></p>
+<div class="support-actions"></div>
+</div>
+</details>
+<details class="support-card" data-category="cognition">
+<summary><span class="support-title">作業の途中で順番が分からなくなる</span></summary>
+<div class="support-card-body">
+<p class="support-domain">認知・行動</p>
+<p><strong>よくある場面</strong>　<span data-field="scene">工作の途中で、次に何をするか見失うことがある。</span></p>
+<p><strong>支援の工夫</strong>　<span data-field="support">工程を写真で並べ、終わったカードを裏返せるようにする。</span></p>
+<p><strong>観察すること</strong>　<span data-field="observe">写真を確認した工程と、自分で再開できた場面。</span></p>
+<div class="support-actions"></div>
+</div>
+</details>
+<details class="support-card" data-category="cognition">
+<summary><span class="support-title">いつもと違うやり方で迷う</span></summary>
+<div class="support-card-body">
+<p class="support-domain">認知・行動</p>
+<p><strong>よくある場面</strong>　<span data-field="scene">道具や場所が変わると、知っている活動でも動き出しにくい。</span></p>
+<p><strong>支援の工夫</strong>　<span data-field="support">前と同じところと変わったところを、実物を見ながら短く確認する。</span></p>
+<p><strong>観察すること</strong>　<span data-field="observe">どの違いに気づいたか、動き出す助けになった手がかり。</span></p>
+<div class="support-actions"></div>
+</div>
+</details>
+<details class="support-card" data-category="cognition" data-keywords="板書 書き写し ノート">
+<summary><span class="support-title">黒板やホワイトボードの内容を書き写しにくい</span></summary>
+<div class="support-card-body">
+<p class="support-domain">認知・行動</p>
+<p><strong>よくある場面</strong>　<span data-field="scene">黒板とノートを見比べるうちに写す場所を見失ったり、説明を聞きながら書くのが難しかったりする。</span></p>
+<p><strong>支援の工夫</strong>　<span data-field="support">まず何が負担かを本人と確かめる。説明と書く時間を分け、手元の見本や穴埋めプリントを使う。学校での配慮は、本人・保護者と相談して学校と共有する。</span></p>
+<p><strong>観察すること</strong>　<span data-field="observe">見る場所、写す量、書く時間を変えたとき、どこまで理解や記録がしやすくなったか。</span></p>
+<div class="support-actions"></div>
+</div>
+</details>
+<details class="support-card" data-category="cognition" data-keywords="物忘れ 忘れ物 記憶">
+<summary><span class="support-title">持ち物や頼まれたことを忘れやすい</span></summary>
+<div class="support-card-body">
+<p class="support-domain">認知・行動</p>
+<p><strong>よくある場面</strong>　<span data-field="scene">帰り支度で持ち物が残ったり、いくつか頼まれたうちの一つを忘れたりする。</span></p>
+<p><strong>支援の工夫</strong>　<span data-field="support">定位置や写真付きチェック表を使い、確認するタイミングを決める。口頭の依頼は短く一つずつ伝え、後で見返せる形にする。</span></p>
+<p><strong>観察すること</strong>　<span data-field="observe">どの場面で忘れやすいか、どの手がかりで本人が思い出せたか。</span></p>
+<div class="support-actions"></div>
+</div>
+</details>
+<details class="support-card" data-category="cognition" data-keywords="時系列 昨日 今日 明日 時間順序">
+<summary><span class="support-title">出来事の前後や時間の順序がつかみにくい</span></summary>
+<div class="support-card-body">
+<p class="support-domain">認知・行動</p>
+<p><strong>よくある場面</strong>　<span data-field="scene">出来事を話すときに前後が入れ替わったり、「昨日」「明日」などが混ざったりする。</span></p>
+<p><strong>支援の工夫</strong>　<span data-field="support">写真や絵を「はじめ・つぎ・さいご」に並べる。実際の日付を確認できるときはカレンダーも使い、本人と一緒に見返す。</span></p>
+<p><strong>観察すること</strong>　<span data-field="observe">前後を整理できた手がかりと、どの時間のことばで迷ったか。</span></p>
+<div class="support-actions"></div>
+</div>
+</details>
+<details class="support-card" data-category="cognition" data-keywords="集中 注意 離席 気が散る">
+<summary><span class="support-title">活動への集中が続きにくい</span></summary>
+<div class="support-card-body">
+<p class="support-domain">認知・行動</p>
+<p><strong>よくある場面</strong>　<span data-field="scene">活動の途中で周りの音や動きに注意が移り、手が止まることがある。</span></p>
+<p><strong>支援の工夫</strong>　<span data-field="support">取り組む量を小さく区切り、「ここまで」を見える形にする。机上の物や音を減らし、休憩や再開のタイミングを本人と決める。</span></p>
+<p><strong>観察すること</strong>　<span data-field="observe">集中しやすかった時間・環境と、止まったあとに戻りやすかった手がかり。</span></p>
+<div class="support-actions"></div>
+</div>
+</details>
+<details class="support-card" data-category="communication">
+<summary><span class="support-title">口頭の説明だけでは動き出しにくい</span></summary>
+<div class="support-card-body">
+<p class="support-domain">言語・コミュニケーション</p>
+<p><strong>よくある場面</strong>　<span data-field="scene">指示が続くと、最初に何をするか分かりづらい。</span></p>
+<p><strong>支援の工夫</strong>　<span data-field="support">一つずつ短く伝えて、実物や写真を添え、考える時間を取る。</span></p>
+<p><strong>観察すること</strong>　<span data-field="observe">伝え方ごとに、最初に見たものや始めた行動。</span></p>
+<div class="support-actions"></div>
+</div>
+</details>
+<details class="support-card" data-category="communication">
+<summary><span class="support-title">お願いや拒否をことばで伝えにくい</span></summary>
+<div class="support-card-body">
+<p class="support-domain">言語・コミュニケーション</p>
+<p><strong>よくある場面</strong>　<span data-field="scene">視線や身ぶりで知らせていることがある。</span></p>
+<p><strong>支援の工夫</strong>　<span data-field="support">「手伝って」「休みたい」のカードを手に取れる場所に置き、指さしや身ぶりも受け止める。</span></p>
+<p><strong>観察すること</strong>　<span data-field="observe">本人が使った伝え方と、それに職員がどう応じたか。</span></p>
+<div class="support-actions"></div>
+</div>
+</details>
+<details class="support-card" data-category="communication">
+<summary><span class="support-title">選びたいものが伝わりにくい</span></summary>
+<div class="support-card-body">
+<p class="support-domain">言語・コミュニケーション</p>
+<p><strong>よくある場面</strong>　<span data-field="scene">選択肢を口頭で聞くと、どちらかを示しにくい。</span></p>
+<p><strong>支援の工夫</strong>　<span data-field="support">実物を二つ並べ、指さしや手を伸ばす動きなどで選べるようにする。</span></p>
+<p><strong>観察すること</strong>　<span data-field="observe">どの提示方法で、本人が選びやすそうだったか。</span></p>
+<div class="support-actions"></div>
+</div>
+</details>
+<details class="support-card" data-category="communication" data-keywords="声が大きい 声量 大声">
+<summary><span class="support-title">声の大きさを場面に合わせにくい</span></summary>
+<div class="support-card-body">
+<p class="support-domain">言語・コミュニケーション</p>
+<p><strong>よくある場面</strong>　<span data-field="scene">近くで話す場面でも、声の大きさが変わりにくいことがある。</span></p>
+<p><strong>支援の工夫</strong>　<span data-field="support">本人と声の大きさの目安を絵で決め、必要な場面でそっと示す。</span></p>
+<p><strong>観察すること</strong>　<span data-field="observe">絵の意味の分かりやすさと、声の変化があった場面。</span></p>
+<div class="support-actions"></div>
+</div>
+</details>
+<details class="support-card" data-category="communication" data-keywords="事実と違う 実際にはない 話が食い違う">
+<summary><span class="support-title">確認できていない出来事を話す</span></summary>
+<div class="support-card-body">
+<p class="support-domain">言語・コミュニケーション</p>
+<p><strong>よくある場面</strong>　<span data-field="scene">本人から聞いた出来事と、職員がその時点で確認できている内容に違いがある。</span></p>
+<p><strong>支援の工夫</strong>　<span data-field="support">まず本人の話と気持ちを受け止める。「そのあと、どうなった？」など、答えを決めない聞き方をし、問い詰めたり繰り返し聞いたりしない。安全や被害に関わる話は、事実確認を待って抱え込まず、事業所の手順に沿って相談・通告につなぐ。</span></p>
+<p><strong>観察すること</strong>　<span data-field="observe">本人が話したことば、職員が見聞きした事実、まだ確認できていない点を分ける。</span></p>
+<div class="support-actions"></div>
+</div>
+</details>
+<details class="support-card" data-category="communication" data-keywords="すぐ発言 割り込み 思ったこと">
+<summary><span class="support-title">思い浮かんだことをすぐに口にする</span></summary>
+<div class="support-card-body">
+<p class="support-domain">言語・コミュニケーション</p>
+<p><strong>よくある場面</strong>　<span data-field="scene">相手が話し終わる前に話し始めたり、思いついた話題をその場で口にしたりする。</span></p>
+<p><strong>支援の工夫</strong>　<span data-field="support">発言したいことを受け止め、「あとで話す」メモや発言の合図を一緒に決める。話せる順番が来たら、実際に聞く時間を取る。</span></p>
+<p><strong>観察すること</strong>　<span data-field="observe">どんな場面で話し始めたか、メモや合図を使えたか、話せる機会を確保できたか。</span></p>
+<div class="support-actions"></div>
+</div>
+</details>
+<details class="support-card" data-category="communication" data-keywords="現実 ありえない 体験 想像 夢">
+<summary><span class="support-title">その場で確かめにくい体験を、起きたこととして話す</span></summary>
+<div class="support-card-body">
+<p class="support-domain">言語・コミュニケーション</p>
+<p><strong>よくある場面</strong>　<span data-field="scene">本人が実際に体験したこととして話すが、その場では確かめにくく、本人が怖がったり困ったりしていることがある。</span></p>
+<p><strong>支援の工夫</strong>　<span data-field="support">「怖かったんやね」など気持ちを受け止め、今必要な助けを確かめる。話の真偽を決めつけず、強い苦痛がある、急に様子が変わる、繰り返して生活に影響する場合は、責任者と共有し専門職への相談につなぐ。被害や危険の訴えには安全確保を優先する。</span></p>
+<p><strong>観察すること</strong>　<span data-field="observe">本人が使ったことば、職員が見た様子、起きた時間帯や生活への影響を分けて記録する。</span></p>
+<div class="support-actions"></div>
+</div>
+</details>
+<details class="support-card" data-category="social">
+<summary><span class="support-title">遊びに入りたいときの声かけに迷う</span></summary>
+<div class="support-card-body">
+<p class="support-domain">人間関係・社会性</p>
+<p><strong>よくある場面</strong>　<span data-field="scene">友だちの遊びを近くで見ているが、きっかけをつかみにくい。</span></p>
+<p><strong>支援の工夫</strong>　<span data-field="support">「入れて」「見ていたい」などを本人と確認し、職員が必要に応じて橋渡しする。</span></p>
+<p><strong>観察すること</strong>　<span data-field="observe">本人が選んだ関わり方と、橋渡し後の様子。</span></p>
+<div class="support-actions"></div>
+</div>
+</details>
+<details class="support-card" data-category="social">
+<summary><span class="support-title">自分の順番がいつ来るか分かりにくい</span></summary>
+<div class="support-card-body">
+<p class="support-domain">人間関係・社会性</p>
+<p><strong>よくある場面</strong>　<span data-field="scene">順番待ちの途中で、いつ始められるか何度も確かめる。</span></p>
+<p><strong>支援の工夫</strong>　<span data-field="support">名前や絵を並べた順番表を使い、待つ間にできることも選べるようにする。</span></p>
+<p><strong>観察すること</strong>　<span data-field="observe">順番を確かめた方法と、待つ間に選んだこと。</span></p>
+<div class="support-actions"></div>
+</div>
+</details>
+<details class="support-card" data-category="social">
+<summary><span class="support-title">一緒に遊ぶ役割が分かりにくい</span></summary>
+<div class="support-card-body">
+<p class="support-domain">人間関係・社会性</p>
+<p><strong>よくある場面</strong>　<span data-field="scene">共同制作で、自分が何をすればよいか迷う。</span></p>
+<p><strong>支援の工夫</strong>　<span data-field="support">「紙を選ぶ」「貼る」など役割を見える形で示し、本人が役割を選べるようにする。</span></p>
+<p><strong>観察すること</strong>　<span data-field="observe">選んだ役割、参加の仕方、周りとのやりとり。</span></p>
+<div class="support-actions"></div>
+</div>
+</details>
+<details class="support-card" data-category="social">
+<summary><span class="support-title">気持ちがすれ違ったあと話しにくい</span></summary>
+<div class="support-card-body">
+<p class="support-domain">人間関係・社会性</p>
+<p><strong>よくある場面</strong>　<span data-field="scene">遊びの行き違いのあと、相手と関わり直すきっかけがつかみにくい。</span></p>
+<p><strong>支援の工夫</strong>　<span data-field="support">落ち着ける時間を取り、本人が話す・絵で伝える・後で話すなどを選べるようにする。</span></p>
+<p><strong>観察すること</strong>　<span data-field="observe">本人が選んだ方法と、職員の仲立ちで何が伝わったか。</span></p>
+<div class="support-actions"></div>
+</div>
+</details>
+<details class="support-card" data-category="social" data-keywords="暴言 暴力 叩く 押す">
+<summary><span class="support-title">強いことばや、たたく・押す行動が出る</span></summary>
+<div class="support-card-body">
+<p class="support-domain">人間関係・社会性</p>
+<p><strong>よくある場面</strong>　<span data-field="scene">やりとりの途中で、強いことばが出たり、相手をたたいたり押したりする。</span></p>
+<p><strong>支援の工夫</strong>　<span data-field="support">まず活動を止め、職員間で役割を分けて双方の安全を確保し、けがの有無を確認する。落ち着いてから「やめて」「手伝って」など本人が使いやすい伝え方を一緒に考える。けがや危険があれば事業所の対応手順に従う。</span></p>
+<p><strong>観察すること</strong>　<span data-field="observe">直前の状況、実際のことば・動き、安全確保の対応、その後の様子を分けて記録する。</span></p>
+<div class="support-actions"></div>
+</div>
+</details>
+<details class="support-card" data-category="social" data-keywords="距離感 パーソナルスペース">
+<summary><span class="support-title">話すときに相手との距離が近くなりやすい</span></summary>
+<div class="support-card-body">
+<p class="support-domain">人間関係・社会性</p>
+<p><strong>よくある場面</strong>　<span data-field="scene">話したい相手に顔を近づけたり、相手が後ろに下がっても近づいたりする。</span></p>
+<p><strong>支援の工夫</strong>　<span data-field="support">床の目印などで立つ場所を一緒に確かめる。「ここから話そう」「触れてもいいか聞こう」と短く伝え、相手が離れたい意思も尊重する。</span></p>
+<p><strong>観察すること</strong>　<span data-field="observe">近づいた場面、相手の反応、位置の目印や声かけが伝わったか。</span></p>
+<div class="support-actions"></div>
+</div>
+</details>
+<details class="support-card" data-category="social" data-keywords="特定の人物 こだわり 特定職員">
+<summary><span class="support-title">関わりたい相手が一人に集中する</span></summary>
+<div class="support-card-body">
+<p class="support-domain">人間関係・社会性</p>
+<p><strong>よくある場面</strong>　<span data-field="scene">特定の職員や友だちを何度も探し、その人が不在のときに不安になることがある。</span></p>
+<p><strong>支援の工夫</strong>　<span data-field="support">会える見通しと、今頼れる人を予定表などで伝える。本人が安心できる活動を選び、他の職員とも短い時間から一緒に取り組む。相手の都合や断る意思も大切にする。</span></p>
+<p><strong>観察すること</strong>　<span data-field="observe">探すことが多い時間や場面、代わりに頼れた人や活動、本人の様子。</span></p>
+<div class="support-actions"></div>
+</div>
+</details>
+<details class="support-card" data-category="social" data-keywords="ちょっかい いたずら">
+<summary><span class="support-title">相手の物に触る、つつくなどの関わりが続く</span></summary>
+<div class="support-card-body">
+<p class="support-domain">人間関係・社会性</p>
+<p><strong>よくある場面</strong>　<span data-field="scene">遊びの途中で友だちの物に触れたり、体をつついたりして、相手が困る場面がある。</span></p>
+<p><strong>支援の工夫</strong>　<span data-field="support">相手が困っている行動は落ち着いて止め、距離を取れるようにする。本人が関わりたそうなときは「遊ぼう」「貸して」などを選んで試せるようにする。</span></p>
+<p><strong>観察すること</strong>　<span data-field="observe">どの場面で起きたか、相手の反応、別の伝え方が使えた場面。</span></p>
+<div class="support-actions"></div>
+</div>
+</details></div><p class="note">支援例はガイドラインの考え方をもとにしたサイト独自の例です。<a href="https://www.cfa.go.jp/assets/contents/node/basic_page/field_ref_resources/7692b729-5944-45ee-bbd8-f0283126b7db/863f5ecf/20241101_policies_shougaijishien_shisaku_guideline_tebiki_02.pdf" target="_blank" rel="noopener noreferrer">参考資料｜こども家庭庁 児童発達支援ガイドライン ↗</a></p><details class="support-references"><summary>場面別の参考資料を開く</summary>
+<ul>
+<li><a href="https://www.nise.go.jp/wp-content/uploads/2025/12/4gou.pdf" target="_blank" rel="noopener noreferrer">国立特別支援教育総合研究所｜板書の書き写しへの配慮を含む事例 ↗</a></li>
+<li><a href="https://www.cfa.go.jp/assets/contents/node/basic_page/field_ref_resources/0f4a703f-3401-41d8-a066-f6359f892b8d/0f8a5e2f/20240911_councils_jisou-kaigi_r06_32.pdf" target="_blank" rel="noopener noreferrer">こども家庭庁｜つらい出来事のあとに見られる反応と支援に関する資料 ↗</a></li>
+<li><a href="https://www.cfa.go.jp/policies/shougaijishien/shisaku/guideline_tebiki" target="_blank" rel="noopener noreferrer">こども家庭庁｜こどもの意思の尊重に関する手引き・安全管理ガイドライン ↗</a></li>
+<li><a href="https://www.cfa.go.jp/policies/jidougyakutai/gyakutai-taiou-dial/" target="_blank" rel="noopener noreferrer">こども家庭庁｜児童相談所虐待対応ダイヤル「189」 ↗</a></li>
+</ul></details></div></details><h3>公的資料</h3><div class="cards"><a href="https://www.cfa.go.jp/policies/shougaijishien/shisaku/guideline_tebiki" target="_blank" rel="noopener noreferrer">ガイドライン・5領域 ↗<small>こども家庭庁｜児童発達支援・放課後等デイサービス</small></a><a href="https://www.cfa.go.jp/assets/contents/node/basic_page/field_ref_resources/7692b729-5944-45ee-bbd8-f0283126b7db/0a23426e/20241101_policies_shougaijishien_shisaku_guideline_tebiki_18.pdf" target="_blank" rel="noopener noreferrer">虐待防止・権利擁護（PDF） ↗<small>職員向けの公式手引き｜虐待防止・身体拘束・通報と対応</small></a><a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/hukushi_kaigo/shougaishahukushi/hattatsu/index.html" target="_blank" rel="noopener noreferrer">発達障がい支援 ↗<small>厚生労働省｜発達障害者支援施策</small></a></div></section>
+</main><article id="printout"><h1></h1><div></div></article>
+
+<script type="module" src="./consult.js"></script><script src="app.js"></script><script type="module" src="./support-plan.js"></script><script src="./local-materials.js"></script></html>
